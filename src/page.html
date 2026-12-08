@@ -581,9 +581,9 @@ figcaption b { color: var(--ink); }
           <h3>Goal-cell loss</h3>
           <p class="tag">training only, no inference cost</p>
           <ul>
-            <li>Receiving records is not the same as acting on them.</li>
+            <li>A policy can receive a record and still ignore it.</li>
             <li>A small head predicts where in the image the current goal is, using the location stored in the goal record.</li>
-            <li>Without it, success drops by 7.7 points, all in the suites where the records name one object among similar ones.</li>
+            <li>Without it, success drops from 85.2% to 78.3%, mostly in Permanence and Reference, where a record picks out one object among similar ones.</li>
           </ul>
         </div>
       </div>
@@ -790,7 +790,7 @@ figcaption b { color: var(--ink); }
         <p>Without the records, Permanence collapses: frames show where an object was hidden but do not follow it afterwards. Without the perceptual memory, Imitation collapses: records do not store the demonstrated motion. Reference needs both.</p>
       </div>
       <div class="scroll" style="margin-top: 24px"><table class="abl" id="abl-table"></table></div>
-      <p class="note">RoboMME success (%), mean of three seeds, all with generated data. The arrow marks each variant's largest drop against the full model.</p>
+      <p class="note">RoboMME success (%), mean of three seeds. The two single-memory models were trained on the benchmark demonstrations only, with an earlier version of our code. The model without the goal-cell loss uses the generated data; with the loss, the same recipe reaches 85.2%. The arrow marks each model's largest drop.</p>
       <div class="cost">
         <div><div class="v">7.1 <small>TFLOPs</small></div><p>per policy call, against 3.8 for π<sub>0.5</sub>. Encoding new frames costs 3.5; reading the memory adds 0.4.</p></div>
         <div><div class="v">220 <small>ms</small></div><p>per policy call on an A100, against 77&nbsp;ms for π<sub>0.5</sub>.</p></div>
@@ -888,17 +888,17 @@ figcaption b { color: var(--ink); }
   var FULL = [90.2, 94.7, 80.8, 78.2, 86.0];
   var STATES = {
     "11": { name: "GPS-VLA, both memories", color: "var(--perc)", v: FULL,
-            say: "Each memory covers what the other misses, so no suite falls below 78%.",
-            note: "RoboMME success (%), mean of three seeds, with generated data." },
+            say: "With both memories, no suite falls below 78%.",
+            note: "Success (%) on RoboMME, mean of three seeds, trained with the generated data." },
     "10": { name: "Perceptual memory only", color: "var(--perc-2)", v: [71.2, 28.3, 40.5, 57.8, 49.5],
             say: "Permanence falls to 28.3%. The frames show where a cube was hidden, but not where it went when the containers swapped.",
-            note: "Retrained without the symbolic memory, same data (paper Table 3). The tick marks the full model." },
+            note: "Trained on the benchmark demonstrations only, with an earlier version of our code (paper Table 3). The dark line shows GPS-VLA." },
     "01": { name: "Symbolic memory only", color: "var(--symb)", v: [74.2, 75.2, 49.5, 32.2, 57.8],
             say: "Imitation falls to 32.2%. Records say which step comes next, not the path or motion shown in the video.",
-            note: "Retrained without the perceptual memory, same data (paper Table 3). The tick marks the full model." },
+            note: "Trained on the benchmark demonstrations only, with an earlier version of our code (paper Table 3). The dark line shows GPS-VLA." },
     "00": { name: "No memory: π0.5", color: "var(--neutral)", v: [28.8, 17.0, 17.2, 8.8, 17.9],
             say: "Without either memory the policy mostly guesses: 17.9% on average.",
-            note: "Published π0.5 baseline, trained on the benchmark demonstrations only, so it is not a matched ablation. The tick marks the full model." }
+            note: "π0.5 as reported in the RoboMME paper, trained on the benchmark demonstrations only. The dark line shows GPS-VLA." }
   };
   var bars = $("board-bars"), fills = [], ghosts = [], vals = [];
   ["Counting", "Permanence", "Reference", "Imitation", "Average"].forEach(function (s, i) {
