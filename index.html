@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>GPS-VLA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="GPS-VLA: Grounded Perceptual and Symbolic Memory for Vision-Language-Action Models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap">
+<style>
+/* Layout: left-aligned reading column (~68ch) with figures widening to 1120px; hairline sticky nav;
+   hero = thesis text beside a working "switch a memory off" panel. Blue = perceptual memory / GPS-VLA,
+   orange = symbolic memory, as in the paper's figures. */
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --panel: #eef2f6;
+  --ink: #11161c;
+  --ink-2: #4a5562;
+  --ink-3: #66717d;
+  --rule: #d8dee5;
+  --perc: #0173b2;
+  --perc-2: #8bbbe2;
+  --perc-wash: #e4f0f9;
+  --symb: #c46a00;
+  --symb-wash: #fcf0e1;
+  --neutral: #8a939d;
+  --ok: #1d7a3b;
+  --plate: #ffffff;
+  --shadow: 0 1px 2px rgba(17, 22, 28, .06), 0 8px 24px rgba(17, 22, 28, .06);
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --wide: 1120px;
+  --read: 68ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1217; --surface: #151a21; --panel: #1c232c; --ink: #e6eaef; --ink-2: #aab4bf; --ink-3: #8b96a2;
+    --rule: #2a333e; --perc: #348ad0; --perc-2: #2f5f88; --perc-wash: #13283a; --symb: #cf7d1c; --symb-wash: #33240f;
+    --neutral: #6b7682; --ok: #55b874; --plate: #f2f4f7; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1217; --surface: #151a21; --panel: #1c232c; --ink: #e6eaef; --ink-2: #aab4bf; --ink-3: #8b96a2;
+  --rule: #2a333e; --perc: #348ad0; --perc-2: #2f5f88; --perc-wash: #13283a; --symb: #cf7d1c; --symb-wash: #33240f;
+  --neutral: #6b7682; --ok: #55b874; --plate: #f2f4f7; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: var(--perc); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--perc); outline-offset: 2px; border-radius: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; color: var(--ink); }
+p { margin: 0; }
+.wrap { max-width: var(--wide); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
+.brand { font-family: var(--font-display); font-weight: 800; font-stretch: 118%; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -.01em; flex: none; }
+.brand span { color: var(--perc); }
+.nav-links { display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; margin-left: auto; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { font-family: var(--font-display); font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.nav-links a:hover { color: var(--ink); background: var(--panel); }
+
+/* hero */
+.hero { padding-block: 56px 40px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; background: var(--surface); }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--symb); display: inline-block; }
+.title { font-weight: 800; font-stretch: 125%; font-size: clamp(56px, 9vw, 104px); line-height: .92; letter-spacing: -.035em; margin-top: 22px; }
+.title .dash { color: var(--perc); }
+.subtitle { font-family: var(--font-display); font-weight: 500; font-stretch: 100%; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--ink); margin-top: 16px; max-width: 30ch; }
+.subtitle em { font-style: normal; }
+.subtitle .p { color: var(--perc); }
+.subtitle .s { color: var(--symb); }
+.lede { margin-top: 20px; color: var(--ink-2); max-width: 54ch; font-size: 18px; }
+.authors { margin-top: 24px; display: grid; gap: 8px; max-width: 62ch; }
+.authors .names { font-family: var(--font-display); font-weight: 600; font-size: 16.5px; line-height: 1.45; color: var(--ink); }
+.authors .affils { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 0 14px; }
+.authors sup { font-size: .68em; line-height: 0; margin-right: 1px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 14px; text-decoration: none; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--rule); color: var(--ink); background: var(--surface); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn[aria-disabled="true"] { color: var(--ink-3); cursor: default; }
+.btn[aria-disabled="true"]:hover { border-color: var(--rule); }
+.btn .soon { font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: .04em; color: var(--ink-3); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* switchboard */
+.board { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 22px 18px; }
+.board-title { font-size: 20px; font-weight: 700; font-stretch: 108%; margin-top: 4px; }
+.switches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.sw { appearance: none; text-align: left; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.sw b { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.sw small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.3; }
+.led { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.sw[data-mem="perc"][aria-checked="true"] { border-color: var(--perc); background: var(--perc-wash); }
+.sw[data-mem="symb"][aria-checked="true"] { border-color: var(--symb); background: var(--symb-wash); }
+.sw[data-mem="perc"][aria-checked="true"] .led { background: var(--perc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--perc) 25%, transparent); }
+.sw[data-mem="symb"][aria-checked="true"] .led { background: var(--symb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--symb) 25%, transparent); }
+.knob { width: 34px; height: 20px; border-radius: 999px; background: var(--rule); position: relative; flex: none; transition: background .2s; }
+.knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.sw[aria-checked="true"] .knob::after { transform: translateX(14px); }
+.sw[data-mem="perc"][aria-checked="true"] .knob { background: var(--perc); }
+.sw[data-mem="symb"][aria-checked="true"] .knob { background: var(--symb); }
+.board-state { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.board-state b { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.board-state span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); text-align: right; }
+.hbars { display: grid; grid-template-columns: max-content minmax(0, 1fr) 3.4em; gap: 9px 12px; align-items: center; margin-top: 12px; }
+.hbars .lab { font-family: var(--font-display); font-size: 14px; color: var(--ink-2); }
+.hbars .lab.avg { color: var(--ink); font-weight: 600; }
+.hbars .val { font-family: var(--font-display); font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 14px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.fill { position: absolute; left: 0; top: 0; height: 14px; border-radius: 0 4px 4px 0; transition: width .45s cubic-bezier(.2,.7,.2,1), background-color .3s; }
+.ghost { position: absolute; top: -3px; height: 20px; width: 2px; background: var(--ink); opacity: .55; border-radius: 1px; transition: left .45s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+.sep { grid-column: 1 / -1; height: 1px; background: var(--rule); }
+.board-say { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--ink); min-height: 3em; }
+.board-note { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.legend-ghost { display: inline-flex; align-items: center; gap: 6px; }
+.legend-ghost i { width: 2px; height: 12px; background: var(--ink); opacity: .55; display: inline-block; }
+
+/* stat strip */
+.stats { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--surface); }
+.stats .wrap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 0; }
+.stat { padding: 20px 18px 18px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat .k { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--ink); }
+.stat .k small { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
+.stat .v { font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-size: 40px; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); margin-top: 6px; }
+.stat .v sup { font-size: 18px; font-weight: 600; letter-spacing: 0; vertical-align: top; position: relative; top: 6px; margin-left: 1px; color: var(--ink-2); }
+.stat .b { font-size: 13.5px; color: var(--ink-3); }
+.stat .b .mono { font-size: 12.5px; }
+
+/* sections */
+section.block { padding-block: 72px 0; }
+.head { max-width: var(--read); }
+.head h2 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 750; font-stretch: 108%; letter-spacing: -.02em; line-height: 1.1; margin-top: 8px; }
+.head p { margin-top: 14px; color: var(--ink-2); font-size: 18px; }
+.prose { max-width: var(--read); }
+.prose p + p { margin-top: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px; }
+.mem-card { border-top: 3px solid var(--rule); padding-top: 16px; min-width: 0; }
+.mem-card.p { border-top-color: var(--perc); }
+.mem-card.s { border-top-color: var(--symb); }
+.mem-card.g { border-top-color: var(--ink); }
+.mem-card h3 { font-size: 19px; font-weight: 700; font-stretch: 105%; }
+.mem-card .tag { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.mem-card ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.mem-card li { position: relative; padding-left: 16px; font-size: 16px; color: var(--ink-2); }
+.mem-card li::before { content: ""; position: absolute; left: 0; top: .68em; width: 6px; height: 6px; border-radius: 1px; background: var(--rule); }
+.mem-card.p li::before { background: var(--perc); }
+.mem-card.s li::before { background: var(--symb); }
+.mem-card.g li::before { background: var(--ink); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 32px; }
+
+figure { margin: 0; }
+.plate { background: var(--plate); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.plate img { margin: 0 auto; }
+figcaption { margin-top: 12px; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); max-width: 90ch; }
+figcaption b { color: var(--ink-2); font-weight: 600; }
+.fig { margin-top: 36px; }
+
+/* frame sampler */
+.sampler { margin-top: 40px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 20px 16px; }
+.sampler-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.sampler-top h3 { font-size: 17px; font-weight: 650; font-stretch: 104%; }
+.slider { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; max-width: 520px; }
+.slider label { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.slider output { display: inline-block; min-width: 4ch; color: var(--ink); font-weight: 500; }
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--perc); height: 28px; }
+.sampler svg { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+.sampler-read { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 6px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+.sampler-read b { color: var(--ink); font-weight: 500; }
+
+/* episode stepper */
+.stepper { margin-top: 40px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.stepper-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
+.stepper-top h3 { font-size: 17px; font-weight: 650; font-stretch: 104%; }
+.stepper-top p { font-size: 14.5px; color: var(--ink-3); margin-top: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 9px; padding: 3px; gap: 3px; background: var(--bg); flex-wrap: wrap; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font-family: var(--font-mono); font-size: 13px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.stepper-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.stepper-img { background: var(--panel); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stepper-img img { border-radius: 8px; width: 100%; }
+.stepper-img .cap b { font-family: var(--font-display); font-weight: 600; font-size: 16px; display: block; }
+.stepper-img .cap span { font-size: 14.5px; color: var(--ink-3); }
+.mem-panel { padding: 18px 22px 20px; min-width: 0; background: var(--symb-wash); }
+.mem-panel .mp-head { display: flex; justify-content: space-between; align-items: baseline; }
+.mem-panel .mp-head b { font-family: var(--font-display); font-weight: 700; color: var(--symb); font-size: 16px; }
+.mem-panel .mp-head span { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-3); }
+.mp-group { margin-top: 12px; }
+.mp-group h4 { margin: 0; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--symb) 35%, transparent); }
+.mp-group ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.mp-group li { display: grid; grid-template-columns: 1.2em 1fr; align-items: baseline; font-size: 15px; color: var(--ink); }
+.mp-group li .ic { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
+.mp-group li.done { color: var(--ink-3); }
+.mp-group li.done .ic { color: var(--ok); }
+.mp-group li.next { font-weight: 650; }
+.mp-group li.next .ic { color: var(--symb); }
+.mp-group li .sw-c { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.mp-group li .note { display: block; font-size: 13px; font-style: italic; color: var(--ink-3); font-weight: 400; }
+.mp-group li.changed { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--symb) 22%, transparent); } to { background: transparent; } }
+
+
+/* illustrations */
+.ill { margin-top: 40px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px 16px; }
+.ill-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.ill-top h3 { font-size: 17px; font-weight: 650; font-stretch: 104%; }
+.ill-top p { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#ill-compressor .ill-top p { color: var(--perc); }
+#ill-goalcell .ill-top p { color: var(--symb); }
+.ill-scroll { overflow-x: auto; margin-top: 10px; }
+.ill svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.ill svg text { font-family: var(--font-display); fill: var(--ink-2); }
+.ill .t-h { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.ill .t-s { font-size: 12px; font-family: var(--font-mono); fill: var(--ink-3); }
+.ill .t-m { font-size: 15px; font-family: var(--font-mono); fill: var(--ink); }
+.ill .box { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+.ill .dashbox { stroke-dasharray: 5 4; stroke: var(--ink-3); }
+.ill .arrow { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+.ill .dash { stroke-dasharray: 5 4; }
+.ill .head { fill: var(--ink-3); }
+.ill .perc { fill: var(--perc); }
+.ill .symb { fill: var(--symb); }
+.ill .frame { fill: none; stroke: var(--rule); stroke-width: 1; }
+.ill .gl { stroke: #ffffff; stroke-opacity: .38; stroke-width: 1; }
+.ill .tgt-outline { fill: none; stroke: var(--symb); stroke-width: 2.5; }
+.ill .heat-bg { fill: var(--panel); stroke: var(--rule); }
+.ill .chip-s { fill: var(--symb-wash); stroke: var(--symb); stroke-width: 1; }
+.ill .chip-p { fill: var(--perc-wash); stroke: var(--perc); stroke-width: 1; }
+.ill figcaption { margin-top: 10px; }
+
+/* results */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 28px; border-bottom: 1px solid var(--rule); }
+.tabs button { appearance: none; border: 0; background: none; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink-3); padding: 10px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabs button:hover { color: var(--ink); }
+.panel { padding-top: 22px; }
+.panel-top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.panel-top p { color: var(--ink-2); font-size: 16px; max-width: 70ch; }
+.scroll { overflow-x: auto; margin-top: 18px; }
+.matrix { width: 100%; min-width: 760px; border-collapse: collapse; }
+.matrix th, .matrix td { padding: 9px 10px; text-align: left; vertical-align: middle; }
+.matrix thead th { font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.matrix thead th small { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--ink-3); letter-spacing: .02em; }
+.matrix tbody td { border-bottom: 1px solid var(--rule); }
+.matrix .m { font-family: var(--font-display); font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.matrix .m small { display: block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 400; color: var(--ink-3); }
+.matrix tr.ours .m { font-weight: 700; }
+.matrix tr.group td { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 18px; border-bottom: 1px solid var(--rule); }
+.cell { display: grid; grid-template-columns: minmax(0, 1fr) 3em; align-items: center; gap: 8px; min-width: 120px; }
+.cell .bar { height: 10px; position: relative; }
+.cell .bar::before { content: ""; position: absolute; inset: 4.5px 0 auto 0; height: 1px; background: var(--rule); }
+.cell .bar i { position: absolute; left: 0; top: 0; height: 10px; border-radius: 0 4px 4px 0; background: var(--neutral); }
+.ours .cell .bar i { background: var(--perc); }
+.ref .cell .bar i { background: var(--neutral); opacity: .55; }
+.cell .n { font-family: var(--font-display); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); }
+.ours .cell .n { color: var(--ink); font-weight: 700; }
+.cell.na .n { color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-display); font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 8px; border-radius: 0 3px 3px 0; display: inline-block; }
+.note { font-size: 13.5px; color: var(--ink-3); margin-top: 12px; max-width: 90ch; }
+details.more { margin-top: 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+details.more summary { cursor: pointer; padding: 12px 16px; font-family: var(--font-display); font-weight: 600; font-size: 14.5px; }
+details.more .scroll { margin: 0; padding: 0 16px 16px; }
+table.plain { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.plain th, table.plain td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--rule); font-size: 13.5px; white-space: nowrap; }
+table.plain th:first-child, table.plain td:first-child { text-align: left; }
+table.plain thead th { font-family: var(--font-display); font-weight: 600; color: var(--ink-2); }
+table.plain td { font-family: var(--font-display); color: var(--ink-2); }
+table.plain tr.ours td { color: var(--ink); font-weight: 700; }
+table.plain tr.sub td { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding-top: 14px; }
+.rank { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: center; margin-top: 18px; max-width: 760px; }
+.rank .lab { font-family: var(--font-display); font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+.rank .lab.ours { color: var(--ink); font-weight: 700; }
+.rank .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rank .row i { height: 14px; border-radius: 0 4px 4px 0; background: var(--neutral); flex: none; }
+.rank .row.ours i { background: var(--perc); }
+.rank .row b { font-family: var(--font-display); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rank .row.ours b { font-weight: 700; }
+.rank .row small { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+
+/* robot */
+.robot-list { display: grid; gap: 22px; margin-top: 32px; }
+.task { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.task-frames { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--panel); min-width: 0; }
+.frames-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.watch { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 9px 12px; font-family: var(--font-display); font-weight: 600; font-size: 14px; cursor: pointer; }
+.watch:hover { border-color: var(--perc); }
+.watch svg { width: 22px; height: 22px; flex: none; }
+.watch svg circle { fill: var(--perc); }
+.watch svg path { fill: #ffffff; }
+.watch span { margin-left: auto; font-family: var(--font-mono); font-weight: 400; font-size: 12px; color: var(--ink-3); text-align: right; }
+.task-video { grid-column: 1 / -1; background: #0c0f13; padding: 12px 14px 14px; display: grid; gap: 8px; }
+.tv-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.tv-top b { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: #e6eaef; }
+.task-video .seg { background: #161b22; border-color: #2a333e; }
+.task-video .seg button { color: #aab4bf; }
+.task-video .seg button[aria-pressed="true"] { background: #2a333e; color: #ffffff; box-shadow: none; }
+.tv-close { appearance: none; border: 1px solid #2a333e; background: transparent; color: #aab4bf; font-family: var(--font-display); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.tv-close:hover { color: #ffffff; border-color: #5b6673; }
+.tv-labels { display: grid; grid-template-columns: 1fr 1fr; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: #8b96a2; }
+.task-video video { display: block; width: 100%; height: auto; aspect-ratio: 1344 / 376; background: #000000; border-radius: 6px; }
+.task-frames figure { position: relative; min-width: 0; }
+.task-frames img { width: 100%; border-radius: 6px; aspect-ratio: 3 / 2; object-fit: cover; }
+.task-frames .t { position: absolute; left: 6px; bottom: 6px; font-family: var(--font-mono); font-size: 11.5px; color: #fff; background: rgba(0,0,0,.62); padding: 1px 6px; border-radius: 4px; }
+.task-frames figcaption { margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); font-family: var(--font-display); }
+.task-body { padding: 18px 20px 18px; min-width: 0; }
+.task-body h3 { font-size: 19px; font-weight: 700; font-stretch: 105%; }
+.task-body .what { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--perc); margin-top: 2px; }
+.task-body p { font-size: 15.5px; color: var(--ink-2); margin-top: 8px; }
+.stages { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.stages th, .stages td { padding: 6px 6px; font-size: 13px; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: bottom; }
+.stages th:first-child, .stages td:first-child { text-align: left; }
+.stages thead th { font-family: var(--font-display); font-weight: 600; color: var(--ink-2); line-height: 1.25; }
+.stages thead th.full { color: var(--ink); }
+.stages td { font-family: var(--font-display); color: var(--ink-2); }
+.stages tr.ours td { color: var(--ink); font-weight: 700; }
+.stages td.full { background: var(--perc-wash); }
+.stages .low { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; color: var(--ink-3); }
+.robot-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+.robot-sum > div { padding: 16px 18px; border-left: 1px solid var(--rule); min-width: 0; }
+.robot-sum > div:first-child { border-left: 0; }
+.robot-sum .k { font-family: var(--font-display); font-size: 14px; font-weight: 600; }
+.robot-sum .v { font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-size: 34px; letter-spacing: -.02em; margin-top: 4px; }
+.robot-sum .b { font-size: 13.5px; color: var(--ink-3); }
+
+/* ablations */
+.abl { width: 100%; min-width: 640px; border-collapse: collapse; }
+.abl th, .abl td { padding: 10px 10px; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; }
+.abl th:first-child, .abl td:first-child { text-align: left; }
+.abl thead th { font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--ink-2); }
+.abl td { font-family: var(--font-display); font-size: 14.5px; color: var(--ink-2); }
+.abl td:first-child { color: var(--ink); }
+.abl tr.ours td { color: var(--ink); font-weight: 700; }
+.abl td.drop { color: var(--ink); font-weight: 600; }
+.abl td.drop::after { content: " \2193"; color: var(--ink-3); font-weight: 400; }
+.abl td.avgcell { min-width: 200px; }
+.abl .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.cost { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 36px; }
+.cost div { border-top: 1px solid var(--rule); padding-top: 14px; min-width: 0; }
+.cost .v { font-family: var(--font-display); font-weight: 700; font-stretch: 110%; font-size: 30px; letter-spacing: -.02em; }
+.cost .v small { font-size: 16px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.cost p { font-size: 15px; color: var(--ink-2); margin-top: 4px; }
+
+/* faq */
+.faq { margin-top: 28px; max-width: 860px; border-top: 1px solid var(--rule); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; position: relative; font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 13px; font-family: var(--font-mono); font-size: 20px; color: var(--ink-3); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { padding: 0 0 18px; color: var(--ink-2); max-width: 72ch; }
+
+/* cite */
+.cite { margin-top: 24px; position: relative; max-width: 860px; }
+.cite pre { margin: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+.copy { position: absolute; top: 10px; right: 10px; appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); font-family: var(--font-display); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.copy:hover { color: var(--ink); border-color: var(--ink-3); }
+
+footer { margin-top: 88px; border-top: 1px solid var(--rule); padding-block: 28px 40px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--ink-3); }
+
+/* tooltip */
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--bg); font-family: var(--font-display); font-size: 13px; line-height: 1.35; padding: 6px 9px; border-radius: 6px; max-width: 260px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+.tip.on { opacity: 1; transform: none; }
+[data-tip] { cursor: default; }
+
+@media (max-width: 960px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .stats .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat:nth-child(4) { border-left: 0; padding-left: 0; }
+  .stat:nth-child(n+4) { border-top: 1px solid var(--rule); }
+  .three { grid-template-columns: 1fr; gap: 24px; }
+  .task { grid-template-columns: 1fr; }
+  .stepper-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .hero { padding-block: 36px 32px; }
+  .two { grid-template-columns: 1fr; gap: 24px; }
+  .switches { grid-template-columns: 1fr; }
+  .stats .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { padding-left: 14px; }
+  .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .stat:nth-child(4) { border-left: 1px solid var(--rule); padding-left: 14px; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .stat .v { font-size: 34px; }
+  .robot-sum { grid-template-columns: 1fr; }
+  .robot-sum > div { border-left: 0; border-top: 1px solid var(--rule); }
+  .robot-sum > div:first-child { border-top: 0; }
+  .cost { grid-template-columns: 1fr; gap: 16px; }
+  .nav .wrap { gap: 12px; }
+  .board { padding: 18px 16px 14px; }
+  section.block { padding-block: 56px 0; }
+}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">GPS<span>-</span>VLA</a>
+    <div class="nav-links">
+      <a href="#idea">Idea</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#robot">Real robot</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#faq">FAQ</a>
+      <a href="#cite">Cite</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="status"><i></i>Preprint · 2026</span>
+      <h1 class="title">GPS<span class="dash">-</span>VLA</h1>
+      <p class="subtitle">Grounded <em class="p">Perceptual</em> and <em class="s">Symbolic</em> Memory for Vision-Language-Action Models</p>
+      <p class="lede">A robot that clears a table into opaque containers has to remember what the scene looked like and what has happened since. GPS-VLA gives a pretrained π<sub>0.5</sub> policy both: a compressed visual history of the whole episode, and a small set of records that track where objects are, what was done, and what comes next.</p>
+      <div class="authors">
+        <p class="names">Kumar Manas<sup>1</sup>, Sanjay Haresh<sup>2</sup>, Pankhuri Vanjani<sup>3</sup>, Zhuoyue Li<sup>3</sup>, Rudolf Lioutikov<sup>3,4</sup>, Georgia Chalvatzaki<sup>1,4,5</sup></p>
+        <p class="affils"><span><sup>1</sup>PEARL Lab, Department of Computer Science, TU Darmstadt, Germany</span> <span><sup>2</sup>Qualcomm AI Research</span> <span><sup>3</sup>Intuitive Robots Lab, Karlsruhe Institute of Technology (KIT), Germany</span> <span><sup>4</sup>Robotics Institute Germany (RIG)</span> <span><sup>5</sup>Hessian.AI, Darmstadt, Germany</span></p>
+      </div>
+      <div class="links">
+        <a class="btn" aria-disabled="true" role="link" tabindex="-1">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>Paper <span class="soon">soon</span></a>
+        <a class="btn" aria-disabled="true" role="link" tabindex="-1">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>Code <span class="soon">soon</span></a>
+        <a class="btn primary" href="#cite">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>BibTeX</a>
+      </div>
+    </div>
+
+    <div class="board" id="board" aria-labelledby="board-title">
+      <span class="kicker">Try it</span>
+      <h2 class="board-title" id="board-title">Switch a memory off</h2>
+      <div class="switches">
+        <button class="sw" id="sw-perc" type="button" role="switch" aria-checked="true" data-mem="perc">
+          <span class="led" aria-hidden="true"></span>
+          <span><b>Perceptual memory</b><small>128 frames of the episode</small></span>
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+        <button class="sw" id="sw-symb" type="button" role="switch" aria-checked="true" data-mem="symb">
+          <span class="led" aria-hidden="true"></span>
+          <span><b>Symbolic memory</b><small>objects, events, goals</small></span>
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="board-state"><b id="board-name">GPS-VLA, both memories</b><span id="board-avg">RoboMME · 16 tasks</span></div>
+      <div class="hbars" id="board-bars" aria-live="polite"></div>
+      <p class="board-say" id="board-say"></p>
+      <p class="board-note" id="board-note"></p>
+    </div>
+  </div>
+</header>
+
+<div class="stats" id="tldr" aria-label="Results at a glance">
+  <div class="wrap">
+    <div class="stat"><span class="k">RoboMME<small>16 memory tasks</small></span><span class="v">86.0<sup>%</sup></span><span class="b">π<sub>0.5</sub> without memory: 17.9</span></div>
+    <div class="stat"><span class="k">LIBERO-Mem<small>10 tasks, unseen initial states</small></span><span class="v">66.8<sup>%</sup></span><span class="b">π<sub>0.5</sub> without memory: 36.5</span></div>
+    <div class="stat"><span class="k">Real robot<small>3 tasks, 60 rollouts</small></span><span class="v">75.0<sup>%</sup></span><span class="b">π<sub>0.5</sub> without memory: 8.3</span></div>
+    <div class="stat"><span class="k">LIBERO<small>4 suites, no memory needed</small></span><span class="v">97.5<sup>%</sup></span><span class="b">π<sub>0.5</sub> base: 96.9</span></div>
+    <div class="stat"><span class="k">Memory budget<small>at any episode length</small></span><span class="v">512</span><span class="b">perceptual memory tokens</span></div>
+  </div>
+</div>
+
+<main>
+  <section class="block" id="idea" aria-labelledby="idea-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Idea</span>
+        <h2 id="idea-h">One kind of memory is not enough</h2>
+        <p>Long-horizon tasks ask for two different things. Some need the exact look of the past: the path shown in a video, the pose of an object before it moved. Others need facts that stop being visible: which container hides the green cube, how many times a button was pressed, which step comes next.</p>
+      </div>
+      <div class="two">
+        <div class="mem-card p">
+          <h3>Frames keep the details</h3>
+          <p class="tag">perceptual memory</p>
+          <ul>
+            <li>Hold appearance and geometry, which precise grasps and paths need.</li>
+            <li>Do not say what has been done, and lose track of an object once it is hidden and moved.</li>
+          </ul>
+        </div>
+        <div class="mem-card s">
+          <h3>Records keep the facts</h3>
+          <p class="tag">symbolic memory</p>
+          <ul>
+            <li>Track objects, events and goals, even when nothing in view shows them.</li>
+            <li>Are lossy by design: a record says "inside container 2", not how the cube looked or how a path curved.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="fig">
+        <div class="plate"><img src="assets/teaser.png" width="2058" height="730" alt="Two RoboMME tasks. Which cup hides green: without memory the policy lifts a wrong cup (18.7% success); GPS-VLA's symbolic records track where each cube is hidden (94%). Repeat the video's path: without memory the policy goes around the wrong way (4.7%); GPS-VLA's perceptual memory repeats the path (94%). Per-task success: perceptual only 27 and 88, symbolic only 81 and 15, both 94 and 94." loading="lazy"></div>
+        <figcaption><b>Each task needs a different memory.</b> In <i>which cup hides green</i>, the cubes are covered and the cups swapped, so only the records know where green went. In <i>repeat the video's path</i>, the path exists only in the frames. With both memories, GPS-VLA reaches 94% on each. Bottom row: success on every benchmark against π<sub>0.5</sub> without memory.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Method</span>
+        <h2 id="method-h">Two memories, built from the same observations</h2>
+        <p>Both memories are filled from what the policy already sees: the camera images, the arm pose and the gripper. They enter π<sub>0.5</sub> through different paths, because they do different jobs.</p>
+      </div>
+      <div class="three">
+        <div class="mem-card p">
+          <h3>Perceptual memory</h3>
+          <p class="tag">modulates the action expert</p>
+          <ul>
+            <li>Every frame is compressed to 4 learned tokens.</li>
+            <li>128 frames are kept, spaced evenly over the whole episode and re-chosen at every step.</li>
+            <li>Each token carries the frame's time and its age, so recent events are resolved more finely.</li>
+            <li>The tokens condition every action-expert layer through cross-attention and FiLM.</li>
+          </ul>
+        </div>
+        <div class="mem-card s">
+          <h3>Symbolic memory</h3>
+          <p class="tag">joins the language prefix</p>
+          <ul>
+            <li>A writer with fixed rules and no learned parameters turns observations into records: where things are, what happened, what is left to do.</li>
+            <li>A fact is kept until it is contradicted, so a hidden cube stays bound to the container that covers it.</li>
+            <li>A learned reader turns each record into one token beside the image and text tokens.</li>
+          </ul>
+        </div>
+        <div class="mem-card g">
+          <h3>Goal-cell loss</h3>
+          <p class="tag">training only, no inference cost</p>
+          <ul>
+            <li>Receiving records is not the same as acting on them.</li>
+            <li>A small head predicts where in the image the current goal is, using the location stored in the goal record.</li>
+            <li>Without it, success drops by 7.7 points, all in the suites where the records name one object among similar ones.</li>
+          </ul>
+        </div>
+      </div>
+
+
+      <figure class="ill" id="ill-compressor">
+        <div class="ill-top"><h3>Compressing a frame into four tokens</h3><p>Perceptual memory</p></div>
+        <div class="ill-scroll">
+        <svg viewBox="0 0 1000 300" role="img" aria-label="Compressor: the front image goes through frozen SigLIP into an 8 by 8 grid of 2,048-dimensional patch features; four learned queries cross-attend to the patches and give four tokens per frame, which go into the memory bank. During pretraining only, a decoder reconstructs the 64 patches from the tokens with a mean-squared-error and cosine loss.">
+          <defs><marker id="arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="head"/></marker></defs>
+          <image href="assets/episode_2.jpg" x="20" y="50" width="170" height="118" preserveAspectRatio="xMidYMid slice"/>
+          <rect x="20" y="50" width="170" height="118" rx="4" class="frame"/>
+          <text x="105" y="190" text-anchor="middle" class="t-s">front image</text>
+          <line x1="196" y1="109" x2="236" y2="109" class="arrow" marker-end="url(#arr-c)"/>
+          <rect x="240" y="78" width="110" height="62" rx="8" class="box"/>
+          <text x="295" y="104" text-anchor="middle" class="t-h">SigLIP</text>
+          <text x="295" y="123" text-anchor="middle" class="t-s">frozen</text>
+          <line x1="354" y1="109" x2="390" y2="109" class="arrow" marker-end="url(#arr-c)"/>
+          <rect x="396" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.33"/><rect x="412" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.52"/><rect x="428" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.41"/><rect x="444" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.55"/><rect x="460" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.57"/><rect x="476" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.22"/><rect x="492" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.19"/><rect x="508" y="45" width="15" height="15" rx="2" class="perc" fill-opacity="0.70"/><rect x="396" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.34"/><rect x="412" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.33"/><rect x="428" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.80"/><rect x="444" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.47"/><rect x="460" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.70"/><rect x="476" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.48"/><rect x="492" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.58"/><rect x="508" y="61" width="15" height="15" rx="2" class="perc" fill-opacity="0.27"/><rect x="396" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.57"/><rect x="412" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.72"/><rect x="428" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.50"/><rect x="444" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.64"/><rect x="460" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.60"/><rect x="476" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.22"/><rect x="492" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.65"/><rect x="508" y="77" width="15" height="15" rx="2" class="perc" fill-opacity="0.55"/><rect x="396" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.37"/><rect x="412" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.20"/><rect x="428" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.72"/><rect x="444" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.47"/><rect x="460" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.63"/><rect x="476" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.72"/><rect x="492" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.62"/><rect x="508" y="93" width="15" height="15" rx="2" class="perc" fill-opacity="0.75"/><rect x="396" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.42"/><rect x="412" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.68"/><rect x="428" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.46"/><rect x="444" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.76"/><rect x="460" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.72"/><rect x="476" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.24"/><rect x="492" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.26"/><rect x="508" y="109" width="15" height="15" rx="2" class="perc" fill-opacity="0.31"/><rect x="396" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.78"/><rect x="412" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.45"/><rect x="428" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.57"/><rect x="444" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.37"/><rect x="460" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.49"/><rect x="476" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.42"/><rect x="492" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.40"/><rect x="508" y="125" width="15" height="15" rx="2" class="perc" fill-opacity="0.54"/><rect x="396" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.54"/><rect x="412" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.74"/><rect x="428" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.60"/><rect x="444" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.76"/><rect x="460" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.71"/><rect x="476" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.79"/><rect x="492" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.60"/><rect x="508" y="141" width="15" height="15" rx="2" class="perc" fill-opacity="0.28"/><rect x="396" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.71"/><rect x="412" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.78"/><rect x="428" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.74"/><rect x="444" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.53"/><rect x="460" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.62"/><rect x="476" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.31"/><rect x="492" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.70"/><rect x="508" y="157" width="15" height="15" rx="2" class="perc" fill-opacity="0.54"/>
+          <text x="460" y="192" text-anchor="middle" class="t-s">64 patches × 2,048</text>
+          <line x1="530" y1="109" x2="568" y2="109" class="arrow" marker-end="url(#arr-c)"/>
+          <rect x="572" y="72" width="160" height="74" rx="8" class="box"/>
+          <text x="652" y="100" text-anchor="middle" class="t-h">cross-attention</text>
+          <text x="652" y="120" text-anchor="middle" class="t-s">4 learned queries</text>
+          <line x1="736" y1="109" x2="772" y2="109" class="arrow" marker-end="url(#arr-c)"/>
+          <rect x="780" y="62" width="22" height="22" rx="4" class="perc" fill-opacity="1"/><rect x="780" y="88" width="22" height="22" rx="4" class="perc" fill-opacity="0.78"/><rect x="780" y="114" width="22" height="22" rx="4" class="perc" fill-opacity="0.58"/><rect x="780" y="140" width="22" height="22" rx="4" class="perc" fill-opacity="0.42"/>
+          <text x="816" y="104" class="t-h">4 tokens</text>
+          <text x="816" y="123" class="t-s">per frame, kept in</text>
+          <text x="816" y="140" class="t-s">the memory bank</text>
+          <path d="M791 170 V240 H736" class="arrow dash" marker-end="url(#arr-c)"/>
+          <rect x="572" y="214" width="160" height="52" rx="8" class="box dashbox"/>
+          <text x="652" y="236" text-anchor="middle" class="t-h">decoder</text>
+          <text x="652" y="254" text-anchor="middle" class="t-s">pretraining only</text>
+          <line x1="568" y1="240" x2="466" y2="240" class="arrow dash" marker-end="url(#arr-c)"/>
+          <rect x="404" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.32"/><rect x="411" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.21"/><rect x="418" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.61"/><rect x="425" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.67"/><rect x="432" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.22"/><rect x="439" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.58"/><rect x="446" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.39"/><rect x="453" y="214" width="6" height="6" rx="1" class="perc" fill-opacity="0.26"/><rect x="404" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.33"/><rect x="411" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.56"/><rect x="418" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.62"/><rect x="425" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.20"/><rect x="432" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.49"/><rect x="439" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.20"/><rect x="446" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.54"/><rect x="453" y="221" width="6" height="6" rx="1" class="perc" fill-opacity="0.35"/><rect x="404" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.62"/><rect x="411" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.67"/><rect x="418" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.43"/><rect x="425" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.68"/><rect x="432" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.33"/><rect x="439" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.22"/><rect x="446" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.48"/><rect x="453" y="228" width="6" height="6" rx="1" class="perc" fill-opacity="0.20"/><rect x="404" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.28"/><rect x="411" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.38"/><rect x="418" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.49"/><rect x="425" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.26"/><rect x="432" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.20"/><rect x="439" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.61"/><rect x="446" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.34"/><rect x="453" y="235" width="6" height="6" rx="1" class="perc" fill-opacity="0.66"/><rect x="404" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.63"/><rect x="411" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.37"/><rect x="418" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.41"/><rect x="425" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.44"/><rect x="432" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.50"/><rect x="439" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.48"/><rect x="446" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.46"/><rect x="453" y="242" width="6" height="6" rx="1" class="perc" fill-opacity="0.49"/><rect x="404" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.65"/><rect x="411" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.43"/><rect x="418" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.40"/><rect x="425" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.54"/><rect x="432" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.30"/><rect x="439" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.33"/><rect x="446" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.67"/><rect x="453" y="249" width="6" height="6" rx="1" class="perc" fill-opacity="0.44"/><rect x="404" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.45"/><rect x="411" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.19"/><rect x="418" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.39"/><rect x="425" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.47"/><rect x="432" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.19"/><rect x="439" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.49"/><rect x="446" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.50"/><rect x="453" y="256" width="6" height="6" rx="1" class="perc" fill-opacity="0.21"/><rect x="404" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.49"/><rect x="411" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.41"/><rect x="418" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.52"/><rect x="425" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.36"/><rect x="432" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.53"/><rect x="439" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.55"/><rect x="446" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.19"/><rect x="453" y="263" width="6" height="6" rx="1" class="perc" fill-opacity="0.21"/>
+          <text x="432" y="284" text-anchor="middle" class="t-s">reconstructed</text>
+          <path d="M398 241 H374 V152 H392" class="arrow dash" marker-end="url(#arr-c)"/>
+          <text x="364" y="214" text-anchor="end" class="t-s">MSE + cosine</text>
+          <text x="20" y="246" class="t-s">5.5M parameters, pretrained once</text>
+          <text x="20" y="264" class="t-s">per data source, then frozen</text>
+        </svg>
+        </div>
+        <figcaption>The compressor is pretrained as an autoencoder: a decoder must rebuild the 64 patch features from the compressed tokens. After pretraining the decoder is discarded and the compressor is frozen, so every new frame costs one small cross-attention.</figcaption>
+      </figure>
+      <div class="sampler" id="sampler">
+        <div class="sampler-top">
+          <h3>Which frames the perceptual memory keeps</h3>
+          <div class="slider">
+            <label for="t-slider">step <output id="t-out" for="t-slider">600</output></label>
+            <input type="range" id="t-slider" min="1" max="1300" value="600" aria-describedby="sampler-read">
+          </div>
+        </div>
+        <svg id="sampler-svg" viewBox="0 0 1000 92" role="img" aria-label="Timeline of an episode with the kept frames marked as ticks spaced evenly from the first frame to the current step."></svg>
+        <div class="sampler-read" id="sampler-read"></div>
+      </div>
+
+      <div class="stepper" id="stepper">
+        <div class="stepper-top">
+          <div>
+            <h3>The symbolic memory during one episode</h3>
+            <p>RoboMME VideoUnmaskSwap: a video shows three cubes being covered and two containers swapping; the robot must lift the container hiding green, then blue.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Episode step" id="step-seg"></div>
+        </div>
+        <div class="stepper-body">
+          <div class="stepper-img">
+            <img id="step-img" src="assets/episode_1.jpg" width="486" height="336" alt="">
+            <div class="cap"><b id="step-title"></b><span id="step-sub"></span></div>
+          </div>
+          <div class="mem-panel" aria-live="polite">
+            <div class="mp-head"><b>symbolic memory</b><span id="step-t" class="mono"></span></div>
+            <div id="step-groups"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <figure class="ill" id="ill-goalcell">
+        <div class="ill-top"><h3>Goal-cell loss</h3><p>Training only</p></div>
+        <div class="ill-scroll">
+        <svg viewBox="0 0 1000 400" role="img" aria-label="Goal-cell loss on a RoboMME frame. Left: the front image with a 16 by 16 patch grid; the goal record 'lift the container hiding blue' stores the container's cell, which gives an orange target over four patches. Right: a head on the action expert predicts a distribution over the same 16 by 16 grid. The loss is the cross-entropy between the two, added to the flow-matching loss during training only.">
+          <defs><marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="head"/></marker></defs>
+          <text x="20" y="26" class="t-h">Target q, from the goal record</text>
+          <image href="assets/episode_4.jpg" x="20" y="40" width="400" height="277" preserveAspectRatio="none"/>
+          <line x1="45.0" y1="40" x2="45.0" y2="317.0" class="gl"/><line x1="70.0" y1="40" x2="70.0" y2="317.0" class="gl"/><line x1="95.0" y1="40" x2="95.0" y2="317.0" class="gl"/><line x1="120.0" y1="40" x2="120.0" y2="317.0" class="gl"/><line x1="145.0" y1="40" x2="145.0" y2="317.0" class="gl"/><line x1="170.0" y1="40" x2="170.0" y2="317.0" class="gl"/><line x1="195.0" y1="40" x2="195.0" y2="317.0" class="gl"/><line x1="220.0" y1="40" x2="220.0" y2="317.0" class="gl"/><line x1="245.0" y1="40" x2="245.0" y2="317.0" class="gl"/><line x1="270.0" y1="40" x2="270.0" y2="317.0" class="gl"/><line x1="295.0" y1="40" x2="295.0" y2="317.0" class="gl"/><line x1="320.0" y1="40" x2="320.0" y2="317.0" class="gl"/><line x1="345.0" y1="40" x2="345.0" y2="317.0" class="gl"/><line x1="370.0" y1="40" x2="370.0" y2="317.0" class="gl"/><line x1="395.0" y1="40" x2="395.0" y2="317.0" class="gl"/><line x1="20" y1="57.3" x2="420.0" y2="57.3" class="gl"/><line x1="20" y1="74.6" x2="420.0" y2="74.6" class="gl"/><line x1="20" y1="91.9" x2="420.0" y2="91.9" class="gl"/><line x1="20" y1="109.2" x2="420.0" y2="109.2" class="gl"/><line x1="20" y1="126.6" x2="420.0" y2="126.6" class="gl"/><line x1="20" y1="143.9" x2="420.0" y2="143.9" class="gl"/><line x1="20" y1="161.2" x2="420.0" y2="161.2" class="gl"/><line x1="20" y1="178.5" x2="420.0" y2="178.5" class="gl"/><line x1="20" y1="195.8" x2="420.0" y2="195.8" class="gl"/><line x1="20" y1="213.1" x2="420.0" y2="213.1" class="gl"/><line x1="20" y1="230.4" x2="420.0" y2="230.4" class="gl"/><line x1="20" y1="247.8" x2="420.0" y2="247.8" class="gl"/><line x1="20" y1="265.1" x2="420.0" y2="265.1" class="gl"/><line x1="20" y1="282.4" x2="420.0" y2="282.4" class="gl"/><line x1="20" y1="299.7" x2="420.0" y2="299.7" class="gl"/>
+          <rect x="245.0" y="161.2" width="25.0" height="17.3" class="symb" fill-opacity="0.90"/><rect x="270.0" y="161.2" width="25.0" height="17.3" class="symb" fill-opacity="0.40"/><rect x="245.0" y="178.5" width="25.0" height="17.3" class="symb" fill-opacity="0.40"/><rect x="270.0" y="178.5" width="25.0" height="17.3" class="symb" fill-opacity="0.23"/><rect x="245.0" y="161.2" width="50.0" height="34.6" class="tgt-outline"/>
+          <rect x="20" y="40" width="400" height="277" rx="3" class="frame"/>
+          <rect x="20" y="332" width="400" height="50" rx="8" class="chip-s"/>
+          <text x="34" y="353" class="t-h">▶ next: lift the container hiding blue</text>
+          <text x="34" y="372" class="t-s">stored cell (16, 20) of 32 × 32 → 4 nearest patches</text>
+          <text x="580" y="26" class="t-h">Prediction p, from the action expert</text>
+          <rect x="580" y="40" width="400" height="277" rx="3" class="heat-bg"/>
+          <rect x="580.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="630.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="655.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="680.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="730.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="755.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="780.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="805.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="830.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="855.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="880.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="905.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="930.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="40.5" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="580.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="605.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="630.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="655.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="680.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="705.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="730.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="755.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="780.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="805.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="830.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="855.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="880.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="905.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="930.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="955.5" y="57.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="580.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="630.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="655.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="680.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="705.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="730.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="755.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="780.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="805.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="830.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="855.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="880.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="905.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="930.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="955.5" y="75.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="580.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="605.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="630.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="655.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="680.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="730.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="755.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="780.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="805.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="830.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="855.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="880.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="905.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="930.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="955.5" y="92.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="580.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="605.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="630.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="655.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="680.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="730.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="755.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="780.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="805.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.12"/><rect x="830.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="855.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="880.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="905.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="930.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="955.5" y="109.8" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="580.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="630.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="655.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="680.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="705.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="730.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="755.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="780.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.12"/><rect x="805.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.19"/><rect x="830.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.18"/><rect x="855.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.14"/><rect x="880.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="905.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="930.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="127.1" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="580.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="630.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="655.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="680.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="705.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="730.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="755.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.14"/><rect x="780.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.33"/><rect x="805.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.51"/><rect x="830.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.44"/><rect x="855.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.23"/><rect x="880.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="905.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="930.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="955.5" y="144.4" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="580.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="630.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="655.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="680.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="705.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="730.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="755.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.21"/><rect x="780.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.53"/><rect x="805.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.91"/><rect x="830.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.78"/><rect x="855.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.38"/><rect x="880.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.12"/><rect x="905.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="930.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="161.7" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="580.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="630.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="655.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="680.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="705.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="730.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="755.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.20"/><rect x="780.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.49"/><rect x="805.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.81"/><rect x="830.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.71"/><rect x="855.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.33"/><rect x="880.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.13"/><rect x="905.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="930.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="955.5" y="179.0" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="580.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="630.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="655.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="680.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="730.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="755.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="780.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.23"/><rect x="805.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.41"/><rect x="830.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.35"/><rect x="855.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.17"/><rect x="880.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="905.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="930.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="955.5" y="196.3" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="580.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="605.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="630.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="655.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="680.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="705.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="730.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="755.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="780.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="805.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.13"/><rect x="830.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.15"/><rect x="855.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.13"/><rect x="880.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="905.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="930.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="955.5" y="213.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="580.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="630.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="655.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="680.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="705.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="730.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="755.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="780.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="805.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="830.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="855.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.11"/><rect x="880.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="905.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="930.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="230.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="580.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="630.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="655.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="680.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="705.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="730.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="755.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="780.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="805.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="830.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="855.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="880.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="905.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="930.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="248.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="580.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="630.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="655.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="680.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="730.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="755.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="780.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="805.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="830.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="855.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="880.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="905.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="930.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="955.5" y="265.6" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="580.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="605.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="630.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="655.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="680.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="705.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="730.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="755.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="780.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="805.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="830.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="855.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="880.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="905.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="930.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="955.5" y="282.9" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="580.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="605.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="630.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/><rect x="655.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="680.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="705.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="730.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.09"/><rect x="755.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="780.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="805.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.10"/><rect x="830.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="855.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="880.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="905.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.06"/><rect x="930.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.08"/><rect x="955.5" y="300.2" width="24.0" height="16.3" rx="1.5" class="perc" fill-opacity="0.07"/>
+          <rect x="805.0" y="161.2" width="50.0" height="34.6" class="tgt-outline"/>
+          <rect x="580" y="332" width="400" height="50" rx="8" class="chip-p"/>
+          <text x="594" y="353" class="t-h">first action token → linear head</text>
+          <text x="594" y="372" class="t-s">256 logits, softmax over the 16 × 16 grid</text>
+          <line x1="432" y1="178" x2="568" y2="178" class="arrow" marker-start="url(#arr-g)" marker-end="url(#arr-g)"/>
+          <text x="500" y="166" text-anchor="middle" class="t-h">cross-entropy</text>
+          <text x="500" y="202" text-anchor="middle" class="t-m">−Σ q log p</text>
+          <text x="500" y="226" text-anchor="middle" class="t-s">weight ramps</text>
+          <text x="500" y="242" text-anchor="middle" class="t-s">to 0.1</text>
+        </svg>
+        </div>
+        <figcaption>Illustration on a RoboMME execution frame (VideoUnmaskSwap, t = 324). The goal record names the container hiding blue and stores its image cell. A linear head on the action expert's first action token is trained to point at that cell, so the actions depend on the record. The head is dropped at test time and adds no inference cost. The predicted map is drawn for illustration; the outline marks the target patches.</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="plate"><img src="assets/architecture.svg" width="1500" height="650" alt="Architecture. Front and wrist images go through SigLIP into the Gemma 2B VLM together with the instruction, robot state and record tokens. The symbolic memory (writer, records, reader) adds record tokens to the VLM prefix. The perceptual memory (compressor, memory bank, uniform sampling with time and recency codes, memory encoder) feeds memory tokens to every action-expert layer through memory cross-attention and FiLM. A goal-cell head is trained with the goal-cell loss only during training." loading="lazy"></div>
+        <figcaption><b>GPS-VLA on π<sub>0.5</sub>.</b> Records (orange) enter the VLM prefix, one token per record. Perceptual memory tokens (blue) condition every action-expert layer. The goal-cell head is used only in training. The record format and reader follow ECoMEM, which we reimplemented; we changed the recognizers to work from observations alone, replaced the language model with a fixed instruction parser, and added the goal-cell loss and the pairing with the perceptual memory.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" id="results" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Results</span>
+        <h2 id="results-h">Four simulated benchmarks</h2>
+        <p>RoboMME is the main test: 16 tasks that cannot be solved from the current view, with episodes beyond 1,000 steps. LIBERO-Mem adds object-centric partial observability, RoboMME-Plus tests zero-shot shifts, and LIBERO checks that memory does not hurt tasks that need none.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Benchmark">
+        <button role="tab" id="tab-robomme" aria-controls="p-robomme" aria-selected="true">RoboMME</button>
+        <button role="tab" id="tab-lm" aria-controls="p-lm" aria-selected="false" tabindex="-1">LIBERO-Mem</button>
+        <button role="tab" id="tab-plus" aria-controls="p-plus" aria-selected="false" tabindex="-1">RoboMME-Plus</button>
+        <button role="tab" id="tab-libero" aria-controls="p-libero" aria-selected="false" tabindex="-1">LIBERO</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-robomme" aria-labelledby="tab-robomme">
+        <div class="panel-top">
+          <p id="rm-say">Trained on the benchmark's 1,600 demonstrations only, GPS-VLA reaches 77.7%, ahead of PonderPounce, which uses a 3.7× larger model. The gap is widest on Permanence, where cubes stay hidden while their containers move.</p>
+          <div class="seg" role="group" aria-label="Training data" id="rm-seg">
+            <button type="button" aria-pressed="true" data-v="a">Benchmark data only</button>
+            <button type="button" aria-pressed="false" data-v="b">With generated data</button>
+          </div>
+        </div>
+        <div class="scroll"><table class="matrix" id="rm-table"></table></div>
+        <div class="legend"><span><i style="background: var(--perc)"></i>GPS-VLA</span><span><i style="background: var(--neutral)"></i>Published results</span><span id="rm-leg-ref" hidden><i style="background: var(--neutral); opacity: .55"></i>Other backbone or privileged information</span></div>
+        <p class="note">Success (%) on the test split, 50 episodes per task; GPS-VLA averaged over three seeds. Suite columns average the four tasks of each suite. Generated data: 1,737 solver demonstrations and 251 takeover corrections, 2.2× the benchmark demonstrations.</p>
+        <details class="more">
+          <summary>Per-task numbers</summary>
+          <div class="scroll"><table class="plain" id="rm-pertask"></table></div>
+        </details>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-lm" aria-labelledby="tab-lm" hidden>
+        <div class="panel-top"><p>On LIBERO-Mem, GPS-VLA reaches 66.8% on unseen initial states, against 36.5% for π<sub>0.5</sub> without memory and 58.5% for HeLM, which plans with a 7B VLM.</p></div>
+        <div class="rank" id="lm-rank"></div>
+        <p class="note">Full task success over 10 tasks × 20 episodes. HeLM and π<sub>0.5</sub> use unseen initial states; the other baselines do not state the split. Embodied-SlotSSM reports subgoal coverage.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-plus" aria-labelledby="tab-plus" hidden>
+        <div class="panel-top"><p>Under RoboMME-Plus's shifts (more objects, moving objects, tighter timing, occluders, fewer retries), every policy fails almost always. GPS-VLA degrades least and has the highest average, 4.3%, but no method transfers reliably.</p></div>
+        <div class="scroll"><table class="plain" style="max-width: 720px; margin-top: 18px">
+          <thead><tr><th>Method</th><th>Counting</th><th>Permanence</th><th>Reference</th><th>Imitation</th><th>Average</th></tr></thead>
+          <tbody>
+            <tr><td>SimpleMemVLA</td><td>2.0</td><td>0.0</td><td>6.0</td><td>0.0</td><td>2.0</td></tr>
+            <tr><td>PonderPounce</td><td>3.0</td><td>0.0</td><td>8.5</td><td>0.0</td><td>2.9</td></tr>
+            <tr><td>FrameSamp+Modul</td><td>1.0</td><td>0.0</td><td>10.0</td><td>0.0</td><td>2.8</td></tr>
+            <tr class="ours"><td>GPS-VLA</td><td>7.8</td><td>0.2</td><td>9.2</td><td>0.0</td><td>4.3</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Zero-shot success (%), 50 episodes per task. The same methods reach 44–88% on RoboMME. Two causes are likely and not separated: the shift hurts the base model's perception, and extra objects and occluders make the colour-based writer record wrong facts.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-libero" aria-labelledby="tab-libero" hidden>
+        <div class="panel-top"><p>LIBERO's tasks can largely be solved from the current view. Adding both memories keeps the base policy's performance.</p></div>
+        <div class="scroll"><table class="plain" style="max-width: 720px; margin-top: 18px">
+          <thead><tr><th>Method</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Average</th></tr></thead>
+          <tbody>
+            <tr><td>π<sub>0.5</sub> (base)</td><td>98.8</td><td>98.2</td><td>98.0</td><td>92.4</td><td>96.9</td></tr>
+            <tr><td>NativeMEM</td><td>95.2</td><td>98.2</td><td>95.6</td><td>87.0</td><td>94.0</td></tr>
+            <tr><td>MemoryVLA</td><td>98.4</td><td>98.4</td><td>96.4</td><td>93.4</td><td>96.5</td></tr>
+            <tr><td>SimpleMemVLA</td><td>98.2</td><td>98.8</td><td>98.0</td><td>95.0</td><td>97.5</td></tr>
+            <tr class="ours"><td>GPS-VLA</td><td>98.0</td><td>98.8</td><td>98.1</td><td>94.9</td><td>97.5</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Success (%) per suite. GPS-VLA averaged over three seeds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="robot" aria-labelledby="robot-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Real robot</span>
+        <h2 id="robot-h">Counting, timing and recall on a Franka arm</h2>
+        <p>Each task has one moment where the current images and joint positions look the same for two different correct actions, so the decision has to come from memory. 50 teleoperated demonstrations per task, 15&nbsp;Hz, asynchronous inference, 20 rollouts per task and method.</p>
+      </div>
+      <div class="robot-sum">
+        <div><span class="k">GPS-VLA</span><div class="v num">75.0%</div><span class="b">full-task success, 45 of 60 rollouts</span></div>
+        <div><span class="k">π<sub>0.5</sub> without memory</span><div class="v num">8.3%</div><span class="b">same demonstrations and recipe</span></div>
+        <div><span class="k">MemoryVLA</span><div class="v num">6.7%</div><span class="b">same protocol</span></div>
+      </div>
+      <div class="robot-list" id="robot-list"></div>
+      <p class="note">Percentage of 20 rollouts that reached each stage. Shaded: full-task success. Videos: three full GPS-VLA rollouts per task in real time, side and wrist cameras. The real-robot policy uses GPS-VLA's perceptual memory. Median round trip per inference call: 95&nbsp;ms for GPS-VLA, 76&nbsp;ms for π<sub>0.5</sub>, 278–280&nbsp;ms for MemoryVLA; all three keep the 15&nbsp;Hz control rate by executing buffered actions while the next chunk is computed.</p>
+    </div>
+  </section>
+
+  <section class="block" id="ablations" aria-labelledby="abl-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Ablations</span>
+        <h2 id="abl-h">The two memories fail on different suites</h2>
+        <p>Without the records, Permanence collapses: frames show where an object was hidden but do not follow it afterwards. Without the perceptual memory, Imitation collapses: records do not store the demonstrated motion. Reference needs both.</p>
+      </div>
+      <div class="scroll" style="margin-top: 24px"><table class="abl" id="abl-table"></table></div>
+      <p class="note">RoboMME success (%), mean of three seeds, all with generated data. The arrow marks each variant's largest drop against the full model.</p>
+      <div class="cost">
+        <div><div class="v">7.1 <small>TFLOPs</small></div><p>per policy call, against 3.8 for π<sub>0.5</sub>. Encoding new frames costs 3.5; reading the memory adds 0.4.</p></div>
+        <div><div class="v">220 <small>ms</small></div><p>per policy call on an A100, against 77&nbsp;ms for π<sub>0.5</sub>.</p></div>
+        <div><div class="v">512 <small>tokens</small></div><p>of perceptual memory at most, whatever the episode length; the records are a bounded set too.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">FAQ</span>
+        <h2 id="faq-h">Questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is the symbolic memory learned?</summary>
+          <p>Only the reading part. The writer uses fixed rules with no learned parameters: it finds objects by colour, tracks them across frames, and reads picks, releases, presses and pushes from the gripper and the arm trajectory. The same writer builds the training targets offline and runs inside the evaluation client, so training and deployment see memories from the same process. The reader that turns records into tokens is trained with the policy.</p>
+        </details>
+        <details>
+          <summary>Does the memory hurt tasks that need none?</summary>
+          <p>No. On LIBERO, GPS-VLA averages 97.5% against 96.9% for the π<sub>0.5</sub> base.</p>
+        </details>
+        <details>
+          <summary>How much does the extra RoboMME data matter?</summary>
+          <p>With the benchmark's demonstrations only, GPS-VLA reaches 77.7%. Adding 1,737 solver demonstrations and 251 takeover corrections, generated with the benchmark's simulator and scripted solver, raises it to 86.0%, mostly in the Imitation suite. In the corrections, our policy acts until it stalls and the solver completes the task; only the solver's actions are supervised. Scene seeds are disjoint from the test split.</p>
+        </details>
+        <details>
+          <summary>Where does it fail?</summary>
+          <p>Most failures (58%) pick the wrong object, target or container, usually when an object's identity has to survive a scene change. Errors can also start in the writer: after a swap it may bind a cube to the wrong container, and the policy then acts on a wrong record. InsertPeg stays hard at 53.3%, as it is for policies with oracle subgoals. Under RoboMME-Plus's distribution shifts, every method drops below 5%.</p>
+        </details>
+        <details>
+          <summary>How does it compare with SimpleMemVLA?</summary>
+          <p>SimpleMemVLA reaches 88.2% on RoboMME with a different 5.7B backbone that reads the full timestamped video history, about 5,600 memory tokens. GPS-VLA uses π<sub>0.5</sub> (3.4B) and at most 512 perceptual memory tokens.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cite" aria-labelledby="cite-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Cite</span>
+        <h2 id="cite-h">BibTeX</h2>
+      </div>
+      <div class="cite">
+        <pre id="bibtex">@article{manas2026gpsvla,
+  title   = {{GPS-VLA}: Grounded Perceptual and Symbolic Memory
+             for Vision-Language-Action Models},
+  author  = {Manas, Kumar and Haresh, Sanjay and Vanjani, Pankhuri and
+             Li, Zhuoyue and Lioutikov, Rudolf and Chalvatzaki, Georgia},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+        <button class="copy" id="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>GPS-VLA, 2026</span>
+    <span>PEARL Lab, TU Darmstadt · Qualcomm AI Research · Intuitive Robots Lab, KIT</span>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (v) { return v == null ? "–" : v.toFixed(1); };
+
+  /* tooltip: any element with data-tip */
+  var tip = $("tip");
+  function showTip(e) {
+    var t = e.target.closest("[data-tip]");
+    if (!t) { tip.classList.remove("on"); return; }
+    tip.textContent = t.getAttribute("data-tip");
+    var x = e.clientX + 14, y = e.clientY + 14;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    tip.classList.add("on");
+  }
+  document.addEventListener("pointermove", showTip);
+  document.addEventListener("pointerleave", function () { tip.classList.remove("on"); });
+  window.addEventListener("scroll", function () { tip.classList.remove("on"); }, { passive: true });
+
+  /* ---------- switchboard (paper Table 3; neither = published pi0.5 row) ---------- */
+  var SUITES = ["Counting", "Permanence", "Reference", "Imitation"];
+  var FULL = [90.2, 94.7, 80.8, 78.2, 86.0];
+  var STATES = {
+    "11": { name: "GPS-VLA, both memories", color: "var(--perc)", v: FULL,
+            say: "Each memory covers what the other misses, so no suite falls below 78%.",
+            note: "RoboMME success (%), mean of three seeds, with generated data." },
+    "10": { name: "Perceptual memory only", color: "var(--perc-2)", v: [71.2, 28.3, 40.5, 57.8, 49.5],
+            say: "Permanence falls to 28.3%. The frames show where a cube was hidden, but not where it went when the containers swapped.",
+            note: "Retrained without the symbolic memory, same data (paper Table 3). The tick marks the full model." },
+    "01": { name: "Symbolic memory only", color: "var(--symb)", v: [74.2, 75.2, 49.5, 32.2, 57.8],
+            say: "Imitation falls to 32.2%. Records say which step comes next, not the path or motion shown in the video.",
+            note: "Retrained without the perceptual memory, same data (paper Table 3). The tick marks the full model." },
+    "00": { name: "No memory: π0.5", color: "var(--neutral)", v: [28.8, 17.0, 17.2, 8.8, 17.9],
+            say: "Without either memory the policy mostly guesses: 17.9% on average.",
+            note: "Published π0.5 baseline, trained on the benchmark demonstrations only, so it is not a matched ablation. The tick marks the full model." }
+  };
+  var bars = $("board-bars"), fills = [], ghosts = [], vals = [];
+  ["Counting", "Permanence", "Reference", "Imitation", "Average"].forEach(function (s, i) {
+    if (i === 4) { var sep = document.createElement("div"); sep.className = "sep"; bars.appendChild(sep); }
+    var lab = document.createElement("span"); lab.className = "lab" + (i === 4 ? " avg" : ""); lab.textContent = s;
+    var tr = document.createElement("div"); tr.className = "track";
+    var f = document.createElement("div"); f.className = "fill";
+    var g = document.createElement("div"); g.className = "ghost";
+    tr.appendChild(f); tr.appendChild(g);
+    var v = document.createElement("span"); v.className = "val";
+    bars.appendChild(lab); bars.appendChild(tr); bars.appendChild(v);
+    fills.push(f); ghosts.push(g); vals.push(v);
+  });
+  var swP = $("sw-perc"), swS = $("sw-symb");
+  function renderBoard() {
+    var key = (swP.getAttribute("aria-checked") === "true" ? "1" : "0") + (swS.getAttribute("aria-checked") === "true" ? "1" : "0");
+    var st = STATES[key];
+    $("board-name").textContent = st.name;
+    $("board-avg").textContent = "RoboMME · 16 tasks";
+    st.v.forEach(function (x, i) {
+      fills[i].style.width = x + "%";
+      fills[i].style.backgroundColor = st.color;
+      ghosts[i].style.left = "calc(" + FULL[i] + "% - 1px)";
+      ghosts[i].style.opacity = key === "11" ? "0" : ".55";
+      var label = (i < 4 ? SUITES[i] : "Average") + ": " + fmt(x) + "%";
+      if (key !== "11") label += " (both memories: " + fmt(FULL[i]) + "%)";
+      fills[i].parentNode.setAttribute("data-tip", label);
+      vals[i].textContent = fmt(x);
+    });
+    $("board-say").textContent = st.say;
+    $("board-note").textContent = st.note;
+  }
+  [swP, swS].forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+      renderBoard();
+    });
+  });
+  renderBoard();
+
+  /* ---------- frame sampler: S_t = { floor(j t / 127) : j = 0..127 } ---------- */
+  var svg = $("sampler-svg"), slider = $("t-slider"), NS = "http://www.w3.org/2000/svg";
+  var X0 = 24, X1 = 976, TMAX = 1300;
+  function sx(f) { return X0 + (f / TMAX) * (X1 - X0); }
+  function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function renderSampler() {
+    var t = +slider.value;
+    $("t-out").textContent = t.toLocaleString("en-US");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var cs = getComputedStyle(document.documentElement);
+    var perc = cs.getPropertyValue("--perc").trim(), rule = cs.getPropertyValue("--rule").trim(),
+        ink = cs.getPropertyValue("--ink").trim(), ink3 = cs.getPropertyValue("--ink-3").trim(),
+        wash = cs.getPropertyValue("--perc-wash").trim();
+    svg.appendChild(el("rect", { x: X0, y: 26, width: sx(t) - X0, height: 34, fill: wash, rx: 3 }));
+    svg.appendChild(el("line", { x1: X0, x2: X1, y1: 60, y2: 60, stroke: rule, "stroke-width": 1 }));
+    var kept = [];
+    if (t <= 128) { for (var i = 0; i < t; i++) kept.push(i); }
+    else { for (var j = 0; j < 128; j++) kept.push(Math.floor(j * (t - 1) / 127)); }
+    var g = el("g", { stroke: perc, "stroke-width": 1.3, "stroke-linecap": "round" });
+    kept.forEach(function (f) { g.appendChild(el("line", { x1: sx(f), x2: sx(f), y1: 32, y2: 58 })); });
+    svg.appendChild(g);
+    svg.appendChild(el("line", { x1: sx(t - 1), x2: sx(t - 1), y1: 18, y2: 60, stroke: ink, "stroke-width": 2, "stroke-linecap": "round" }));
+    var lab = el("text", { x: sx(t - 1), y: 12, fill: ink, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": t > 1150 ? "end" : (t < 60 ? "start" : "middle") });
+    lab.textContent = "now";
+    svg.appendChild(lab);
+    [0, 250, 500, 750, 1000, 1250].forEach(function (f) {
+      svg.appendChild(el("line", { x1: sx(f), x2: sx(f), y1: 60, y2: 65, stroke: rule, "stroke-width": 1 }));
+      var tx = el("text", { x: sx(f), y: 80, fill: ink3, "font-size": 11, "font-family": "IBM Plex Mono, monospace", "text-anchor": f === 0 ? "start" : "middle" });
+      tx.textContent = f.toLocaleString("en-US");
+      svg.appendChild(tx);
+    });
+    var n = kept.length, gap = t > 128 ? (t - 1) / 127 : 1;
+    $("sampler-read").innerHTML = "<span><b>" + n + "</b> frames kept</span><span><b>" + (n * 4) + "</b> memory tokens</span><span>one kept frame every <b>" + gap.toFixed(1) + "</b> steps</span>";
+  }
+  slider.addEventListener("input", renderSampler);
+  renderSampler();
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", renderSampler);
+  }
+  new MutationObserver(renderSampler).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  /* ---------- episode stepper (appendix figure, VideoUnmaskSwap) ---------- */
+  var RED = "#d62728", GREEN = "#2ca02c", BLUE = "#1f77b4";
+  var STEPS = [
+    { t: 1, img: "assets/episode_1.jpg", title: "The demonstration video starts", sub: "Three cubes on the table.",
+      where: [[RED, "red cube", "on the table"], [GREEN, "green cube", "on the table"], [BLUE, "blue cube", "on the table"]], whereNote: "",
+      happened: [], todo: [["next", "lift the container hiding green"], ["", "lift the container hiding blue"]] },
+    { t: 35, img: "assets/episode_2.jpg", title: "The cubes are covered", sub: "Each cube is hidden by a container.",
+      where: [[RED, "red cube", "in container 1"], [GREEN, "green cube", "in container 2"], [BLUE, "blue cube", "in container 3"]], whereNote: "kept while hidden",
+      happened: ["cubes covered"], todo: [["next", "lift the container hiding green"], ["", "lift the container hiding blue"]] },
+    { t: 137, img: "assets/episode_3.jpg", title: "The containers swap places", sub: "The hidden cubes move with them.",
+      where: [[RED, "red cube", "in container 1"], [GREEN, "green cube", "in container 2"], [BLUE, "blue cube", "in container 3"]], whereNote: "entries move with the containers",
+      happened: ["cubes covered", "containers 2 and 3 swapped"], todo: [["next", "lift the container hiding green"], ["", "lift the container hiding blue"]] },
+    { t: 324, img: "assets/episode_4.jpg", title: "The robot lifts container 2", sub: "The green cube is revealed; step 1 is done.",
+      where: [[RED, "red cube", "in container 1"], [GREEN, "green cube", "revealed"], [BLUE, "blue cube", "in container 3"]], whereNote: "",
+      happened: ["containers 2 and 3 swapped", "container 2 lifted"], todo: [["done", "lift the container hiding green"], ["next", "lift the container hiding blue"]] }
+  ];
+  var seg = $("step-seg"), prev = null;
+  STEPS.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = "t = " + s.t; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function () { showStep(i); });
+    seg.appendChild(b);
+  });
+  STEPS.forEach(function (s) { var im = new Image(); im.src = s.img; });
+  function li(cls, ic, html) { return '<li class="' + cls + '"><span class="ic" aria-hidden="true">' + ic + "</span><span>" + html + "</span></li>"; }
+  function showStep(i) {
+    var s = STEPS[i];
+    Array.prototype.forEach.call(seg.children, function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+    var img = $("step-img"); img.src = s.img; img.alt = s.title + ". " + s.sub + " (step " + s.t + ")";
+    $("step-title").textContent = s.title; $("step-sub").textContent = s.sub; $("step-t").textContent = "t = " + s.t;
+    var old = prev ? prev.where.map(function (w) { return w[2]; }) : null;
+    var h = '<div class="mp-group"><h4>Where things are</h4><ul>';
+    s.where.forEach(function (w, k) {
+      var changed = old && old[k] !== w[2] ? " changed" : "";
+      h += li(changed.trim(), "", '<span class="sw-c" style="background:' + w[0] + '"></span><b>' + w[1] + "</b> " + w[2] +
+              (k === 2 && s.whereNote ? '<span class="note">' + s.whereNote + "</span>" : ""));
+    });
+    h += '</ul></div><div class="mp-group"><h4>What happened</h4><ul>';
+    if (!s.happened.length) h += li("", "–", '<span style="color:var(--ink-3)">nothing yet</span>');
+    var oldH = prev ? prev.happened : [];
+    s.happened.forEach(function (e) { h += li("done" + (prev && oldH.indexOf(e) < 0 ? " changed" : ""), "✓", e); });
+    h += '</ul></div><div class="mp-group"><h4>What is left to do</h4><ul>';
+    s.todo.forEach(function (g) { h += li(g[0], g[0] === "next" ? "▶" : (g[0] === "done" ? "✓" : "·"), g[1]); });
+    h += "</ul></div>";
+    $("step-groups").innerHTML = h;
+    prev = s;
+  }
+  showStep(0); prev = STEPS[0];
+
+  /* ---------- results tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
+  });
+
+  /* ---------- RoboMME matrix (suite means of Table 1) ---------- */
+  var RM = {
+    a: [
+      { m: "π0.5", p: "3.4B", v: [28.8, 17.0, 17.2, 8.8, 17.9] },
+      { m: "MemER", p: "7.8B, VLM planner", v: [48.8, 53.2, 38.0, 29.5, 42.4] },
+      { m: "FrameSamp+Modul", p: "3.4B", v: [65.2, 25.1, 36.3, 51.4, 44.5] },
+      { m: "T²Mem", p: "3.4B", v: [78.2, 49.2, 38.7, 61.3, 56.8] },
+      { m: "PonderPounce", p: "12.6B, VLM planner", v: [74.7, 62.8, 72.2, 33.7, 60.8] },
+      { m: "GPS-VLA", p: "3.4B", v: [85.4, 92.0, 81.7, 51.8, 77.7], ours: true }
+    ],
+    b: [
+      { m: "FrameSamp+Modul, 9× data", p: "3.4B", v: [null, null, null, null, 57.9] },
+      { m: "PonderPounce, 9× data", p: "12.6B, VLM planner", v: [81.3, 80.2, 92.7, 48.0, 75.5] },
+      { m: "GPS-VLA, 2.2× data", p: "3.4B", v: [90.2, 94.7, 80.8, 78.2, 86.0], ours: true },
+      { group: "Different backbone or privileged information" },
+      { m: "SimpleMemVLA", p: "5.7B, ~5,600 memory tokens", v: [91.5, 96.0, 82.5, 83.0, 88.2], ref: true },
+      { m: "GroundSG + oracle subgoals", p: "3.4B, privileged", v: [83.9, 93.3, 95.2, 64.0, 84.1], ref: true },
+      { m: "Human high-level policy", p: "privileged", v: [88.5, 91.0, 93.0, 89.5, 90.5], ref: true }
+    ]
+  };
+  var SAY = {
+    a: "Trained on the benchmark's 1,600 demonstrations only, GPS-VLA reaches 77.7%, ahead of PonderPounce, which uses a 3.7× larger model. The gap is widest on Permanence, where cubes stay hidden while their containers move.",
+    b: "With generated data, GPS-VLA reaches 86.0%, against 75.5% for PonderPounce trained on 9× the benchmark data, and above GroundSG with oracle subgoals (84.1%). PonderPounce stays ahead on the Reference suite. SimpleMemVLA reaches 88.2% with a different backbone and about 11× the memory tokens."
+  };
+  var COLS = [["Counting", "temporal"], ["Permanence", "spatial"], ["Reference", "object"], ["Imitation", "procedural"], ["Average", "16 tasks"]];
+  function renderRM(which) {
+    var h = "<thead><tr><th>Method</th>";
+    COLS.forEach(function (c) { h += "<th>" + c[0] + "<small>" + c[1] + "</small></th>"; });
+    h += "</tr></thead><tbody>";
+    RM[which].forEach(function (r) {
+      if (r.group) { h += '<tr class="group"><td colspan="6">' + r.group + "</td></tr>"; return; }
+      h += '<tr class="' + (r.ours ? "ours" : (r.ref ? "ref" : "")) + '"><td class="m">' + r.m + "<small>" + r.p + "</small></td>";
+      r.v.forEach(function (x, i) {
+        if (x == null) { h += '<td><div class="cell na"><div class="bar"></div><span class="n">–</span></div></td>'; return; }
+        h += '<td><div class="cell" data-tip="' + r.m + " · " + COLS[i][0] + ": " + fmt(x) + '%"><div class="bar"><i style="width:' + x + '%"></i></div><span class="n">' + fmt(x) + "</span></div></td>";
+      });
+      h += "</tr>";
+    });
+    $("rm-table").innerHTML = h + "</tbody>";
+    $("rm-say").textContent = SAY[which];
+    $("rm-leg-ref").hidden = which !== "b";
+    Array.prototype.forEach.call($("rm-seg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === which ? "true" : "false"); });
+  }
+  Array.prototype.forEach.call($("rm-seg").children, function (b) { b.addEventListener("click", function () { renderRM(b.getAttribute("data-v")); }); });
+  renderRM("a");
+
+  /* per-task table (paper Table 1) */
+  var TASKS = ["BF", "PX", "SX", "SC", "VU", "BU", "VUS", "BUS", "PH", "VR", "VPB", "VPO", "MC", "IP", "PL", "RS"];
+  var PT = [
+    ["sub", "(a) benchmark demonstrations only"],
+    ["π0.5", [30.0, 42.9, 35.6, 6.7, 20.4, 22.2, 18.7, 6.7, 11.3, 0.4, 31.1, 25.8, 26.0, 1.6, 2.9, 4.7], 17.9],
+    ["FrameSamp+Modul", [39.6, 87.3, 92.0, 42.0, 32.7, 25.1, 24.4, 18.2, 22.9, 30.4, 60.0, 32.0, 77.8, 7.6, 53.6, 66.7], 44.5],
+    ["MemER", [56.7, 79.3, 59.3, 0.0, 81.3, 72.0, 38.0, 21.3, 70.7, 25.3, 30.0, 26.0, 82.7, 6.7, 16.7, 12.0], 42.4],
+    ["T²Mem", [60.7, 91.3, 90.7, 70.0, 88.0, 59.3, 29.3, 20.0, 50.7, 38.7, 35.3, 30.0, 80.7, 36.0, 50.0, 78.7], 56.8],
+    ["PonderPounce", [50.7, 93.3, 72.0, 82.7, 94.7, 97.3, 25.3, 34.0, 85.3, 40.7, 83.3, 79.3, 81.3, 6.0, 12.7, 34.7], 60.8],
+    ["GPS-VLA", [78.7, 99.3, 94.7, 68.7, 96.0, 95.3, 88.7, 88.0, 77.3, 81.3, 82.7, 85.3, 83.3, 14.0, 60.0, 50.0], 77.7, true],
+    ["sub", "(b) additional generated data"],
+    ["PonderPounce, 9× data", [74.0, 98.0, 93.3, 60.0, 96.7, 100.0, 73.3, 50.7, 92.7, 88.7, 92.0, 97.3, 93.3, 18.7, 25.3, 54.7], 75.5],
+    ["GPS-VLA, 2.2× data", [76.7, 100.0, 96.7, 87.3, 98.7, 96.0, 94.0, 90.0, 74.0, 83.3, 84.0, 82.0, 80.0, 53.3, 85.3, 94.0], 86.0, true],
+    ["sub", "(c) different backbone, (d) privileged information"],
+    ["SimpleMemVLA", [78.0, 100.0, 96.0, 92.0, 100.0, 100.0, 90.0, 94.0, 90.0, 64.0, 86.0, 90.0, 94.0, 46.0, 94.0, 98.0], 88.2],
+    ["GroundSG + oracle subgoals", [85.8, 100.0, 100.0, 49.7, 98.8, 95.0, 99.2, 80.2, 83.3, 97.3, 100.0, 100.0, 87.8, 15.6, 97.0, 55.6], 84.1],
+    ["Human", [96.0, 100.0, 80.0, 78.0, 90.0, 92.0, 92.0, 90.0, 92.0, 92.0, 98.0, 90.0, 90.0, 98.0, 84.0, 86.0], 90.5]
+  ];
+  (function () {
+    var h = "<thead><tr><th>Method</th>" + TASKS.map(function (t) { return "<th>" + t + "</th>"; }).join("") + "<th>Avg</th></tr></thead><tbody>";
+    PT.forEach(function (r) {
+      if (r[0] === "sub") { h += '<tr class="sub"><td colspan="18">' + r[1] + "</td></tr>"; return; }
+      h += '<tr class="' + (r[3] ? "ours" : "") + '"><td>' + r[0] + "</td>" + r[1].map(function (x) { return "<td>" + fmt(x) + "</td>"; }).join("") + "<td>" + fmt(r[2]) + "</td></tr>";
+    });
+    $("rm-pertask").innerHTML = h + "</tbody>";
+  })();
+
+  /* LIBERO-Mem ranked bars */
+  var LM = [
+    ["GPS-VLA, seen", 70.8, "", true], ["GPS-VLA, unseen", 66.8, "", true], ["HeLM", 58.5, "7B VLM planner"],
+    ["MemoryVAM", 42.5, ""], ["π0.5 without memory", 36.5, ""], ["GMP", 19.5, ""], ["Embodied-SlotSSM", 14.8, "subgoal coverage"],
+    ["2AM", 11.8, ""], ["MemoryVLA", 9.5, ""]
+  ];
+  (function () {
+    var h = "";
+    LM.forEach(function (r) {
+      h += '<span class="lab' + (r[3] ? " ours" : "") + '">' + r[0] + '</span><div class="row' + (r[3] ? " ours" : "") + '" data-tip="' + r[0] + ": " + fmt(r[1]) + '%"><i style="width:calc((100% - 9em) * ' + (r[1] / 100) + ')"></i><b>' + fmt(r[1]) + "</b>" + (r[2] ? "<small>" + r[2] + "</small>" : "") + "</div>";
+    });
+    $("lm-rank").innerHTML = h;
+  })();
+
+  /* ---------- robot tasks (paper Fig. 4) ---------- */
+  var ROBOT = [
+    { name: "Plant", vid: "plant", what: "event counting",
+      text: "Transfer exactly two scoops of soil into a pot, put the shovel down, and plant a flower. The scene looks almost the same after one scoop and after two.",
+      frames: [["assets/robot_plant_375.jpg", "25 s", "after the first scoop"], ["assets/robot_plant_605.jpg", "40 s", "after the second scoop"], ["assets/robot_plant_1033.jpg", "69 s", "flower planted"]],
+      stages: [["Stopped after one scoop", true], ["Exactly two scoops"], ["Flower planted", false, true]],
+      rows: [["π0.5", [40, 10, 10]], ["MemoryVLA", [40, 20, 20]], ["GPS-VLA", [0, 100, 100], true]] },
+    { name: "Pot Timer", vid: "pot_timer", what: "interval timing",
+      text: "Put a pot on the stove, wait about 30 seconds without moving, then add a green pepper. Neither the images nor the joint positions change during the wait.",
+      frames: [["assets/robot_pot_480.jpg", "32 s", "waited about 30 s"], ["assets/robot_pot_955.jpg", "64 s", "pepper added"]],
+      stages: [["Waited about 30 s"], ["Pepper added", false, true]],
+      rows: [["π0.5", [5, 5]], ["MemoryVLA", [20, 0]], ["GPS-VLA", [100, 80], true]] },
+    { name: "Sponge", vid: "sponge", what: "spatial recall",
+      text: "Put a sponge on a plate, retract, then return it to where it started. The start location is unmarked and changes between episodes.",
+      frames: [["assets/robot_sponge_270.jpg", "18 s", "placed on the plate"], ["assets/robot_sponge_375.jpg", "25 s", "picked up again"], ["assets/robot_sponge_456.jpg", "30 s", "back at the start"]],
+      stages: [["Placed on plate"], ["Picked up again"], ["Back at start", false, true]],
+      rows: [["π0.5", [55, 30, 10]], ["MemoryVLA", [45, 0, 0]], ["GPS-VLA", [100, 95, 45], true]] }
+  ];
+  (function () {
+    var h = "";
+    ROBOT.forEach(function (t) {
+      h += '<article class="task" id="task-' + t.vid + '">';
+      h += '<div class="task-video" id="tv-' + t.vid + '" hidden><div class="tv-top"><b>' + t.name + ': GPS-VLA rollouts</b>' +
+           '<div class="seg" role="group" aria-label="Rollout">' + [1, 2, 3].map(function (r) {
+             return '<button type="button" data-r="' + r + '" aria-pressed="' + (r === 1 ? "true" : "false") + '">Rollout ' + r + "</button>"; }).join("") +
+           '</div><button type="button" class="tv-close">Close video</button></div>' +
+           '<div class="tv-labels"><span>side camera</span><span>wrist camera</span></div>' +
+           '<video controls playsinline muted preload="none" width="1344" height="376" aria-label="' + t.name + ' rollout of GPS-VLA, side and wrist cameras"></video></div>';
+      h += '<div class="task-frames"><div class="frames-row">';
+      t.frames.forEach(function (f) {
+        h += '<figure><img src="' + f[0] + '" width="240" height="160" alt="' + t.name + ", " + f[2] + ", at " + f[1] + '" loading="lazy"><span class="t">' + f[1] + "</span><figcaption>" + f[2] + "</figcaption></figure>";
+      });
+      h += '</div><button type="button" class="watch" data-task="' + t.vid + '"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="M8.5 6.5v9l7-4.5z"/></svg>Watch full rollouts<span>3 videos · side + wrist</span></button></div><div class="task-body"><h3>' + t.name + '</h3><div class="what">' + t.what + "</div><p>" + t.text + '</p><table class="stages"><thead><tr><th>Rollouts reaching</th>';
+      t.stages.forEach(function (s) { h += '<th class="' + (s[2] ? "full" : "") + '">' + s[0] + (s[1] ? '<span class="low">lower is better</span>' : "") + "</th>"; });
+      h += "</tr></thead><tbody>";
+      t.rows.forEach(function (r) {
+        h += '<tr class="' + (r[2] ? "ours" : "") + '"><td>' + r[0] + "</td>";
+        r[1].forEach(function (x, i) { h += '<td class="' + (t.stages[i][2] ? "full" : "") + '">' + x + "%</td>"; });
+        h += "</tr>";
+      });
+      h += "</tbody></table></div></article>";
+    });
+    $("robot-list").innerHTML = h;
+    ROBOT.forEach(function (t) {
+      var box = $("tv-" + t.vid), video = box.querySelector("video"), btns = box.querySelectorAll(".seg button");
+      function load(r) {
+        video.poster = "assets/video/" + t.vid + "_r" + r + ".jpg";
+        video.src = "assets/video/" + t.vid + "_r" + r + ".mp4";
+        Array.prototype.forEach.call(btns, function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-r") === r ? "true" : "false"); });
+        var pr = video.play(); if (pr && pr.catch) pr.catch(function () {});
+      }
+      document.querySelector('.watch[data-task="' + t.vid + '"]').addEventListener("click", function () {
+        box.hidden = false; load(1);
+        box.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+      Array.prototype.forEach.call(btns, function (b) { b.addEventListener("click", function () { load(+b.getAttribute("data-r")); }); });
+      box.querySelector(".tv-close").addEventListener("click", function () { video.pause(); box.hidden = true; });
+    });
+  })();
+
+  /* ---------- ablation table (paper Table 3) ---------- */
+  var AB = [
+    ["GPS-VLA", "var(--perc)", [90.2, 94.7, 80.8, 78.2, 86.0], true],
+    ["Perceptual memory only", "var(--perc-2)", [71.2, 28.3, 40.5, 57.8, 49.5]],
+    ["Symbolic memory only", "var(--symb)", [74.2, 75.2, 49.5, 32.2, 57.8]],
+    ["Without goal-cell loss", "var(--neutral)", [89.0, 82.7, 62.3, 79.2, 78.3]],
+    ["Without the recency clock", "var(--neutral)", [89.3, 93.8, 79.8, 73.8, 84.2]]
+  ];
+  (function () {
+    var h = "<thead><tr><th>Model</th><th>Counting</th><th>Permanence</th><th>Reference</th><th>Imitation</th><th>Average</th></tr></thead><tbody>";
+    AB.forEach(function (r) {
+      h += '<tr class="' + (r[3] ? "ours" : "") + '"><td><span class="dot" style="background:' + r[1] + '"></span>' + r[0] + "</td>";
+      var worst = -1, wd = 0;
+      r[2].slice(0, 4).forEach(function (x, i) { if (!r[3] && FULL[i] - x > wd) { wd = FULL[i] - x; worst = i; } });
+      r[2].forEach(function (x, i) {
+        if (i < 4) { h += '<td class="' + (i === worst ? "drop" : "") + '"' + (i === worst ? ' data-tip="' + fmt(wd) + ' points below the full model"' : "") + ">" + fmt(x) + "</td>"; return; }
+        h += '<td class="avgcell"><div class="cell" data-tip="' + r[0] + ", average: " + fmt(x) + '%"><div class="bar"><i style="width:' + x + "%;background:" + r[1] + '"></i></div><span class="n">' + fmt(x) + "</span></div></td>";
+      });
+      h += "</tr>";
+    });
+    $("abl-table").innerHTML = h + "</tbody>";
+  })();
+
+  /* ---------- copy BibTeX ---------- */
+  $("copy").addEventListener("click", function () {
+    var text = $("bibtex").textContent, btn = this;
+    function done(ok) { btn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { btn.textContent = "Copy"; }, 1800); }
+    function select() { var r = document.createRange(); r.selectNodeContents($("bibtex")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done(false); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, select);
+      else select();
+    } catch (e) { select(); }
+  });
+})();
+</script>
+</body>
+</html>
