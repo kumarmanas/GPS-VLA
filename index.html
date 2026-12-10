@@ -279,7 +279,8 @@ input[type="range"] { flex: 1; min-width: 0; accent-color: var(--perc); height: 
 .ours .cell .bar i { background: var(--perc); }
 .ref .cell .bar i { background: var(--neutral); opacity: .55; }
 .cell .n { font-family: var(--font-display); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); }
-.ours .cell .n { color: var(--ink); font-weight: 700; }
+.ours .cell .n { color: var(--ink); }
+.best, .cell .n.best { color: var(--ink); font-weight: 700; }
 .cell.na .n { color: var(--ink-3); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-display); font-size: 13px; color: var(--ink-2); margin-top: 12px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -293,7 +294,8 @@ table.plain th, table.plain td { padding: 7px 8px; text-align: right; border-bot
 table.plain th:first-child, table.plain td:first-child { text-align: left; }
 table.plain thead th { font-family: var(--font-display); font-weight: 600; color: var(--ink-2); }
 table.plain td { font-family: var(--font-display); color: var(--ink-2); }
-table.plain tr.ours td { color: var(--ink); font-weight: 700; }
+table.plain tr.ours td { color: var(--ink); }
+table.plain tr.ours td:first-child { font-weight: 700; }
 table.plain tr.sub td { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding-top: 14px; }
 .rank { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: center; margin-top: 18px; max-width: 760px; }
 .rank .lab { font-family: var(--font-display); font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
@@ -301,8 +303,8 @@ table.plain tr.sub td { font-family: var(--font-mono); font-size: 11.5px; letter
 .rank .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rank .row i { height: 14px; border-radius: 0 4px 4px 0; background: var(--neutral); flex: none; }
 .rank .row.ours i { background: var(--perc); }
-.rank .row b { font-family: var(--font-display); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.rank .row.ours b { font-weight: 700; }
+.rank .row b { font-family: var(--font-display); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.rank .row b.best { font-weight: 700; color: var(--ink); }
 .rank .row small { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
 
 /* robot */
@@ -340,7 +342,8 @@ table.plain tr.sub td { font-family: var(--font-mono); font-size: 11.5px; letter
 .stages thead th { font-family: var(--font-display); font-weight: 600; color: var(--ink-2); line-height: 1.25; }
 .stages thead th.full { color: var(--ink); }
 .stages td { font-family: var(--font-display); color: var(--ink-2); }
-.stages tr.ours td { color: var(--ink); font-weight: 700; }
+.stages tr.ours td { color: var(--ink); }
+.stages tr.ours td:first-child { font-weight: 700; }
 .stages td.full { background: var(--perc-wash); }
 .stages .low { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; color: var(--ink-3); }
 .robot-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
@@ -357,10 +360,13 @@ table.plain tr.sub td { font-family: var(--font-mono); font-size: 11.5px; letter
 .abl thead th { font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--ink-2); }
 .abl td { font-family: var(--font-display); font-size: 14.5px; color: var(--ink-2); }
 .abl td:first-child { color: var(--ink); }
-.abl tr.ours td { color: var(--ink); font-weight: 700; }
-.abl td.drop { color: var(--ink); font-weight: 600; }
+.abl tr.ours td { color: var(--ink); }
+.abl tr.ours td:first-child { font-weight: 700; }
+.abl td.best { font-weight: 700; }
+.abl td.drop { color: var(--ink); }
 .abl td.drop::after { content: " \2193"; color: var(--ink-3); font-weight: 400; }
 .abl td.avgcell { min-width: 200px; }
+.abl tr.grp td { font-family: var(--font-display); font-size: 12.5px; font-style: italic; color: var(--ink-3); padding-top: 16px; border-bottom: none; text-align: left; }
 .abl .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
 .cost { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 36px; }
 .cost div { border-top: 1px solid var(--rule); padding-top: 14px; min-width: 0; }
@@ -472,7 +478,6 @@ figcaption b { color: var(--ink); }
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="status"><i></i>Preprint · 2026</span>
       <h1 class="title">GPS<span class="dash">-</span>VLA</h1>
       <p class="subtitle">Grounded <em class="p">Perceptual</em> and <em class="s">Symbolic</em> Memory for Vision-Language-Action Models</p>
       <p class="lede">A robot that clears a table into opaque containers has to remember what the scene looked like and what has happened since. GPS-VLA gives a pretrained π<sub>0.5</sub> policy both: a compressed visual history of the whole episode, and a small set of records that track where objects are, what was done, and what comes next.</p>
@@ -589,7 +594,7 @@ figcaption b { color: var(--ink); }
           <ul>
             <li>A policy can receive a record and still ignore it.</li>
             <li>A small head predicts where in the image the current goal is, using the location stored in the goal record.</li>
-            <li>Without it, success drops from 85.2% to 78.3%, mostly in Permanence and Reference, where a record picks out one object among similar ones.</li>
+            <li>Without it, success drops by 7.7 points, from 86.0% to 78.3%, in Permanence and Reference, where a record picks out one object among similar ones.</li>
           </ul>
         </div>
       </div>
@@ -698,7 +703,7 @@ figcaption b { color: var(--ink); }
       </figure>
       <figure class="fig">
         <div class="plate"><img src="assets/architecture.svg" width="1500" height="650" alt="Architecture. Front and wrist images go through SigLIP into the Gemma 2B VLM together with the instruction, robot state and record tokens. The symbolic memory (writer, records, reader) adds record tokens to the VLM prefix. The perceptual memory (compressor, memory bank, uniform sampling with time and recency codes, memory encoder) feeds memory tokens to every action-expert layer through memory cross-attention and FiLM. A goal-cell head is trained with the goal-cell loss only during training." loading="lazy"></div>
-        <figcaption><b>GPS-VLA on π<sub>0.5</sub>.</b> Records (orange) enter the VLM prefix, one token per record. Perceptual memory tokens (blue) condition every action-expert layer. The goal-cell head is used only in training. The record format and reader follow ECoMEM, which we reimplemented; we changed the recognizers to work from observations alone, replaced the language model with a fixed instruction parser, and added the goal-cell loss and the pairing with the perceptual memory.</figcaption>
+        <figcaption><b>GPS-VLA on π<sub>0.5</sub>.</b> Records (orange) enter the VLM prefix, one token per record. Perceptual memory tokens (blue) condition every action-expert layer. The goal-cell head is used only in training. We adopt ECoMEM's interface of records read by a learned reader. Unlike ECoMEM, our records are written without pretrained detectors or trackers, sit beside a perceptual memory, and are tied to the actions by the goal-cell loss.</figcaption>
       </figure>
     </div>
   </section>
@@ -742,7 +747,7 @@ figcaption b { color: var(--ink); }
 
       <div class="panel" role="tabpanel" id="p-plus" aria-labelledby="tab-plus" hidden>
         <div class="panel-top"><p>Under RoboMME-Plus's shifts (more objects, moving objects, tighter timing, occluders, fewer retries), every policy fails almost always. GPS-VLA degrades least and has the highest average, 4.3%, but no method transfers reliably.</p></div>
-        <div class="scroll"><table class="plain" style="max-width: 720px; margin-top: 18px">
+        <div class="scroll"><table class="plain best-cols" style="max-width: 720px; margin-top: 18px">
           <thead><tr><th>Method</th><th>Counting</th><th>Permanence</th><th>Reference</th><th>Imitation</th><th>Average</th></tr></thead>
           <tbody>
             <tr><td>SimpleMemVLA</td><td>2.0</td><td>0.0</td><td>6.0</td><td>0.0</td><td>2.0</td></tr>
@@ -756,7 +761,7 @@ figcaption b { color: var(--ink); }
 
       <div class="panel" role="tabpanel" id="p-libero" aria-labelledby="tab-libero" hidden>
         <div class="panel-top"><p>LIBERO's tasks can largely be solved from the current view. Adding both memories keeps the base policy's performance.</p></div>
-        <div class="scroll"><table class="plain" style="max-width: 720px; margin-top: 18px">
+        <div class="scroll"><table class="plain best-cols" style="max-width: 720px; margin-top: 18px">
           <thead><tr><th>Method</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Average</th></tr></thead>
           <tbody>
             <tr><td>π<sub>0.5</sub> (base)</td><td>98.8</td><td>98.2</td><td>98.0</td><td>92.4</td><td>96.9</td></tr>
@@ -793,12 +798,12 @@ figcaption b { color: var(--ink); }
       <div class="head">
         <span class="kicker">Ablations</span>
         <h2 id="abl-h">The two memories fail on different suites</h2>
-        <p>Without the records, Permanence collapses: frames show where an object was hidden but do not follow it afterwards. Without the perceptual memory, Imitation collapses: records do not store the demonstrated motion. Reference needs both.</p>
+        <p>Without the records, Permanence collapses: frames show where an object was hidden but do not follow it afterwards. Without the perceptual memory, Imitation collapses: records do not store the demonstrated motion. Reference needs both. Removing the goal-cell loss costs 7.7 points, and the generated data add 8.3.</p>
       </div>
       <div class="scroll" style="margin-top: 24px"><table class="abl" id="abl-table"></table></div>
-      <p class="note">RoboMME success (%), mean of three seeds. The two single-memory models were trained on the benchmark demonstrations only, with an earlier version of our code. The model without the goal-cell loss uses the generated data; with the loss, the same recipe reaches 85.2%. The arrow marks each model's largest drop.</p>
+      <p class="note">RoboMME success (%), mean ± standard deviation over three seeds. Rows within each block share the training data. The arrow marks each variant's largest drop against GPS-VLA in its block.</p>
       <div class="cost">
-        <div><div class="v">7.1 <small>TFLOPs</small></div><p>per policy call, against 3.8 for π<sub>0.5</sub>. Encoding new frames costs 3.5; reading the memory adds 0.4.</p></div>
+        <div><div class="v">7.1 <small>TFLOPs</small></div><p>per policy call, against 3.8 for π<sub>0.5</sub>. Encoding new frames costs 2.9; reading the memory adds 0.4.</p></div>
         <div><div class="v">220 <small>ms</small></div><p>per policy call on an A100, against 77&nbsp;ms for π<sub>0.5</sub>.</p></div>
         <div><div class="v">512 <small>tokens</small></div><p>of perceptual memory at most, whatever the episode length; the records are a bounded set too.</p></div>
       </div>
@@ -889,22 +894,48 @@ figcaption b { color: var(--ink); }
   document.addEventListener("pointerleave", function () { tip.classList.remove("on"); });
   window.addEventListener("scroll", function () { tip.classList.remove("on"); }, { passive: true });
 
-  /* ---------- switchboard (paper Table 3; neither = published pi0.5 row) ---------- */
+  /* ---------- switchboard (paper ablation table, block a; neither = published pi0.5 row) ---------- */
+  /* Bold the best value of each column within each block of a table (ties all bold; nothing bold when a column is all equal).
+     Block separators: rows with class sub/group/grp; a separator with data-nobest switches bolding off for its block.
+     Rows with class "ref" (other backbone or privileged information) never count. lower: column indices where lower is better. */
+  function markBest(table, lower) {
+    lower = lower || [];
+    var blocks = [[]], skip = [false];
+    Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+      if (/\b(sub|group|grp)\b/.test(tr.className)) { blocks.push([]); skip.push(tr.hasAttribute("data-nobest")); return; }
+      if (!/\bref\b/.test(tr.className)) blocks[blocks.length - 1].push(tr);
+    });
+    blocks.forEach(function (rows, b) {
+      if (skip[b] || rows.length < 2) return;
+      var ncol = rows[0].cells.length;
+      for (var c = 1; c < ncol; c++) {
+        var vals = rows.map(function (tr) {
+          var td = tr.cells[c], n = td && (td.querySelector(".n") || td), x = n ? parseFloat(n.textContent) : NaN;
+          return { el: n, x: x };
+        }).filter(function (v) { return !isNaN(v.x); });
+        if (vals.length < 2) continue;
+        var lo = lower.indexOf(c) >= 0, best = vals.reduce(function (m, v) { return lo ? Math.min(m, v.x) : Math.max(m, v.x); }, lo ? Infinity : -Infinity);
+        if (vals.every(function (v) { return v.x === best; })) continue;
+        vals.forEach(function (v) { if (v.x === best) v.el.classList.add("best"); });
+      }
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("table.best-cols"), function (t) { markBest(t); });
   var SUITES = ["Counting", "Permanence", "Reference", "Imitation"];
-  var FULL = [90.2, 94.7, 80.8, 78.2, 86.0];
+  var FULL = [85.4, 92.0, 81.7, 51.8, 77.7];  /* GPS-VLA, benchmark demonstrations only */
   var STATES = {
     "11": { name: "GPS-VLA, both memories", color: "var(--perc)", v: FULL,
-            say: "With both memories, no suite falls below 78%.",
-            note: "Success (%) on RoboMME, mean of three seeds, trained with the generated data." },
-    "10": { name: "Perceptual memory only", color: "var(--perc-2)", v: [71.2, 28.3, 40.5, 57.8, 49.5],
-            say: "Permanence falls to 28.3%. The frames show where a cube was hidden, but not where it went when the containers swapped.",
-            note: "Trained on the benchmark demonstrations only, with an earlier version of our code (paper Table 3). The dark line shows GPS-VLA." },
+            say: "With both memories, GPS-VLA reaches 77.7% from the benchmark demonstrations alone.",
+            note: "Success (%) on RoboMME, mean of three seeds. All four settings use only the benchmark demonstrations; with generated data, GPS-VLA reaches 86.0%." },
+    "10": { name: "Perceptual memory only", color: "var(--perc-2)", v: [61.8, 31.2, 37.5, 69.8, 50.1],
+            say: "Permanence falls to 31.2%. The frames show where a cube was hidden, but not where it went when the containers swapped.",
+            note: "Same training data as GPS-VLA. The dark line shows GPS-VLA with both memories." },
     "01": { name: "Symbolic memory only", color: "var(--symb)", v: [74.2, 75.2, 49.5, 32.2, 57.8],
             say: "Imitation falls to 32.2%. Records say which step comes next, not the path or motion shown in the video.",
-            note: "Trained on the benchmark demonstrations only, with an earlier version of our code (paper Table 3). The dark line shows GPS-VLA." },
+            note: "Same training data as GPS-VLA. The dark line shows GPS-VLA with both memories." },
     "00": { name: "No memory: π0.5", color: "var(--neutral)", v: [28.8, 17.0, 17.2, 8.8, 17.9],
             say: "Without either memory the policy mostly guesses: 17.9% on average.",
-            note: "π0.5 as reported in the RoboMME paper, trained on the benchmark demonstrations only. The dark line shows GPS-VLA." }
+            note: "π0.5 as reported in the RoboMME paper, trained on the same benchmark demonstrations. The dark line shows GPS-VLA." }
   };
   var bars = $("board-bars"), fills = [], ghosts = [], vals = [];
   ["Counting", "Permanence", "Reference", "Imitation", "Average"].forEach(function (s, i) {
@@ -1096,6 +1127,7 @@ figcaption b { color: var(--ink); }
       h += "</tr>";
     });
     $("rm-table").innerHTML = h + "</tbody>";
+    markBest($("rm-table"));
     $("rm-say").textContent = SAY[which];
     $("rm-leg-ref").hidden = which !== "b";
     Array.prototype.forEach.call($("rm-seg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === which ? "true" : "false"); });
@@ -1116,7 +1148,7 @@ figcaption b { color: var(--ink); }
     ["sub", "(b) additional generated data"],
     ["PonderPounce, 9× data", [74.0, 98.0, 93.3, 60.0, 96.7, 100.0, 73.3, 50.7, 92.7, 88.7, 92.0, 97.3, 93.3, 18.7, 25.3, 54.7], 75.5],
     ["GPS-VLA, 2.2× data", [76.7, 100.0, 96.7, 87.3, 98.7, 96.0, 94.0, 90.0, 74.0, 83.3, 84.0, 82.0, 80.0, 53.3, 85.3, 94.0], 86.0, true],
-    ["sub", "(c) different backbone, (d) privileged information"],
+    ["sub", "(c) different backbone, (d) privileged information", true],
     ["SimpleMemVLA", [78.0, 100.0, 96.0, 92.0, 100.0, 100.0, 90.0, 94.0, 90.0, 64.0, 86.0, 90.0, 94.0, 46.0, 94.0, 98.0], 88.2],
     ["GroundSG + oracle subgoals", [85.8, 100.0, 100.0, 49.7, 98.8, 95.0, 99.2, 80.2, 83.3, 97.3, 100.0, 100.0, 87.8, 15.6, 97.0, 55.6], 84.1],
     ["Human", [96.0, 100.0, 80.0, 78.0, 90.0, 92.0, 92.0, 90.0, 92.0, 92.0, 98.0, 90.0, 90.0, 98.0, 84.0, 86.0], 90.5]
@@ -1124,22 +1156,23 @@ figcaption b { color: var(--ink); }
   (function () {
     var h = "<thead><tr><th>Method</th>" + TASKS.map(function (t) { return "<th>" + t + "</th>"; }).join("") + "<th>Avg</th></tr></thead><tbody>";
     PT.forEach(function (r) {
-      if (r[0] === "sub") { h += '<tr class="sub"><td colspan="18">' + r[1] + "</td></tr>"; return; }
+      if (r[0] === "sub") { h += '<tr class="sub"' + (r[2] ? " data-nobest" : "") + '><td colspan="18">' + r[1] + "</td></tr>"; return; }
       h += '<tr class="' + (r[3] ? "ours" : "") + '"><td>' + r[0] + "</td>" + r[1].map(function (x) { return "<td>" + fmt(x) + "</td>"; }).join("") + "<td>" + fmt(r[2]) + "</td></tr>";
     });
     $("rm-pertask").innerHTML = h + "</tbody>";
+    markBest($("rm-pertask"));
   })();
 
   /* LIBERO-Mem ranked bars */
   var LM = [
-    ["GPS-VLA, seen", 70.8, "", true], ["GPS-VLA, unseen", 66.8, "", true], ["HeLM", 58.5, "7B VLM planner"],
+    ["GPS-VLA, seen", 70.5, "", true], ["GPS-VLA, unseen", 66.8, "", true], ["HeLM", 58.5, "7B VLM planner"],
     ["MemoryVAM", 42.5, ""], ["π0.5 without memory", 36.5, ""], ["GMP", 19.5, ""], ["Embodied-SlotSSM", 14.8, "subgoal coverage"],
     ["2AM", 11.8, ""], ["MemoryVLA", 9.5, ""]
   ];
   (function () {
-    var h = "";
+    var h = "", top = Math.max.apply(null, LM.map(function (r) { return r[1]; }));
     LM.forEach(function (r) {
-      h += '<span class="lab' + (r[3] ? " ours" : "") + '">' + r[0] + '</span><div class="row' + (r[3] ? " ours" : "") + '" data-tip="' + r[0] + ": " + fmt(r[1]) + '%"><i style="width:calc((100% - 9em) * ' + (r[1] / 100) + ')"></i><b>' + fmt(r[1]) + "</b>" + (r[2] ? "<small>" + r[2] + "</small>" : "") + "</div>";
+      h += '<span class="lab' + (r[3] ? " ours" : "") + '">' + r[0] + '</span><div class="row' + (r[3] ? " ours" : "") + '" data-tip="' + r[0] + ": " + fmt(r[1]) + '%"><i style="width:calc((100% - 9em) * ' + (r[1] / 100) + ')"></i><b' + (r[1] === top ? ' class="best"' : "") + '>' + fmt(r[1]) + "</b>" + (r[2] ? "<small>" + r[2] + "</small>" : "") + "</div>";
     });
     $("lm-rank").innerHTML = h;
   })();
@@ -1187,6 +1220,11 @@ figcaption b { color: var(--ink); }
       h += "</tbody></table></div></article>";
     });
     $("robot-list").innerHTML = h;
+    Array.prototype.forEach.call($("robot-list").querySelectorAll("table.stages"), function (tb, k) {
+      var lower = [];
+      ROBOT[k].stages.forEach(function (s, i) { if (s[1]) lower.push(i + 1); });
+      markBest(tb, lower);
+    });
     ROBOT.forEach(function (t) {
       var box = $("tv-" + t.vid), video = box.querySelector("video"), btns = box.querySelectorAll(".seg button");
       function load(r) {
@@ -1204,27 +1242,34 @@ figcaption b { color: var(--ink); }
     });
   })();
 
-  /* ---------- ablation table (paper Table 3) ---------- */
+  /* ---------- ablation table (paper ablation table; rows in a block share the training data) ---------- */
   var AB = [
-    ["GPS-VLA", "var(--perc)", [90.2, 94.7, 80.8, 78.2, 86.0], true],
-    ["Perceptual memory only", "var(--perc-2)", [71.2, 28.3, 40.5, 57.8, 49.5]],
-    ["Symbolic memory only", "var(--symb)", [74.2, 75.2, 49.5, 32.2, 57.8]],
-    ["Without goal-cell loss", "var(--neutral)", [89.0, 82.7, 62.3, 79.2, 78.3]],
-    ["Without the recency clock", "var(--neutral)", [89.3, 93.8, 79.8, 73.8, 84.2]]
+    ["(a) benchmark demonstrations only"],
+    ["GPS-VLA", "var(--perc)", [85.4, 92.0, 81.7, 51.8, 77.7], true, "0.3"],
+    ["Perceptual memory only", "var(--perc-2)", [61.8, 31.2, 37.5, 69.8, 50.1], false, "0.5"],
+    ["Symbolic memory only", "var(--symb)", [74.2, 75.2, 49.5, 32.2, 57.8], false, "0.6"],
+    ["(b) with generated data (2.2×)"],
+    ["GPS-VLA", "var(--perc)", [90.2, 94.7, 80.8, 78.2, 86.0], true, "0.1"],
+    ["Without goal-cell loss", "var(--neutral)", [89.0, 82.7, 62.3, 79.2, 78.3], false, "0.6"],
+    ["Without the temporal recency clock", "var(--neutral)", [89.3, 93.8, 79.8, 73.8, 84.2], false, "1.2"]
   ];
   (function () {
     var h = "<thead><tr><th>Model</th><th>Counting</th><th>Permanence</th><th>Reference</th><th>Imitation</th><th>Average</th></tr></thead><tbody>";
+    var ref = null;
     AB.forEach(function (r) {
+      if (r.length === 1) { h += '<tr class="grp"><td colspan="6">' + r[0] + "</td></tr>"; return; }
+      if (r[3]) ref = r[2];
       h += '<tr class="' + (r[3] ? "ours" : "") + '"><td><span class="dot" style="background:' + r[1] + '"></span>' + r[0] + "</td>";
       var worst = -1, wd = 0;
-      r[2].slice(0, 4).forEach(function (x, i) { if (!r[3] && FULL[i] - x > wd) { wd = FULL[i] - x; worst = i; } });
+      r[2].slice(0, 4).forEach(function (x, i) { if (!r[3] && ref[i] - x > wd) { wd = ref[i] - x; worst = i; } });
       r[2].forEach(function (x, i) {
-        if (i < 4) { h += '<td class="' + (i === worst ? "drop" : "") + '"' + (i === worst ? ' data-tip="' + fmt(wd) + ' points below the full model"' : "") + ">" + fmt(x) + "</td>"; return; }
-        h += '<td class="avgcell"><div class="cell" data-tip="' + r[0] + ", average: " + fmt(x) + '%"><div class="bar"><i style="width:' + x + "%;background:" + r[1] + '"></i></div><span class="n">' + fmt(x) + "</span></div></td>";
+        if (i < 4) { h += '<td class="' + (i === worst ? "drop" : "") + '"' + (i === worst ? ' data-tip="' + fmt(wd) + ' points below GPS-VLA in this block"' : "") + ">" + fmt(x) + "</td>"; return; }
+        h += '<td class="avgcell"><div class="cell" data-tip="' + r[0] + ", average: " + fmt(x) + "% ± " + r[4] + '"><div class="bar"><i style="width:' + x + "%;background:" + r[1] + '"></i></div><span class="n">' + fmt(x) + "</span></div></td>";
       });
       h += "</tr>";
     });
     $("abl-table").innerHTML = h + "</tbody>";
+    markBest($("abl-table"));
   })();
 
   /* ---------- copy BibTeX ---------- */
