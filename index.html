@@ -818,8 +818,9 @@ figcaption b { color: var(--ink); }
       </div>
       <div class="faq">
         <details>
-          <summary>Is the symbolic memory learned?</summary>
-          <p>Only the reading part. The writer uses fixed rules with no learned parameters: it finds objects by colour, tracks them across frames, and reads picks, releases, presses and pushes from the gripper and the arm trajectory. The same writer builds the training targets offline and runs inside the evaluation client, so training and deployment see memories from the same process. The reader that turns records into tokens is trained with the policy.</p>
+          <summary>When does each memory work better on its own?</summary>
+          <p>On RoboMME, with each memory trained alone on the benchmark demonstrations, symbolic memory wins three of the four suites: Permanence (75.2% against 31.2% for perceptual memory), Counting (74.2% against 61.8%) and Reference (49.5% against 37.5%). These suites depend on facts that are no longer visible: which container hides a cube after a swap, how many times something happened, which object was shown. Perceptual memory wins Imitation (69.8% against 32.2%), where the policy has to repeat a path or motion shown earlier, and records do not store that motion. The teaser shows one task of each kind: in <i>which cup hides green</i>, symbolic memory alone reaches 81% and perceptual memory alone 27%; in <i>repeat the video's path</i>, it is 15% and 88%.</p>
+          <p>Combining both gives the best result on Counting, Permanence and Reference (85.4%, 92.0% and 81.7%). On Imitation, the combined model trained on the same data scores 51.8%, below perceptual memory alone. With the generated data it reaches 78.2%.</p>
         </details>
         <details>
           <summary>Does the memory hurt tasks that need none?</summary>
