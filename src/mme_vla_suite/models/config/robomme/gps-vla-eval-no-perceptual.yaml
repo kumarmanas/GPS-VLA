@@ -1,0 +1,50 @@
+# Serving with the perceptual memory content blanked (test-time removal, and the symbolic-only ablation).
+# Pass it to scripts/serve_policy.py with --history-config-override. Records are written online by the client;
+# cache_file is not read at serving time.
+budget: 512
+num_views: 1
+token_per_image: 4
+streaming_obs_horizon: 16
+pool_type: mean
+use_pos_emb: true
+use_state_emb: false
+memory_feature:
+  img:
+    net: identity
+    input_dim: 2048
+  pos:
+    input_dim: 768
+    hidden_dim: 768
+  state:
+    input_dim: 8
+    hidden_dim: 512
+integration_type: modulation
+memory_token_dim: 1024
+representation_type: perceptual
+perceptual_memory:
+  type: learned_compression
+  compressor_checkpoint: ${oc.env:GPS_VLA_COMPRESSOR,runs/token_compressor/latest.pt}
+  feature_subdir: learned_features/token_compressor_v1_uniform4
+  recent_frames: 0
+  recent_tokens_per_image: 4
+  history_frames: 128
+  history_tokens_per_image: 4
+  blank_content: true
+  time_encoding: dual_clock_log
+  age_base: 8.0
+  temporal_base: 10000.0
+  task_conditioning:
+    enabled: true
+    mechanism: tokenwise_late_interaction_residual
+    hidden_dim: 256
+    temperature: 4.0
+    stop_gradient_context: true
+  temporal_memory:
+    enabled: false
+    color_only_augmentation: true
+structured_memory:
+  condition: predicted
+  schema: 4
+  cache_file: ${oc.env:GPS_VLA_RECORDS,records/memory.npz}
+  record_dropout: 0.0
+  confidence_noise: 0.0
