@@ -331,8 +331,41 @@ the script.
 **Test-time memory removal.** Serve the trained `gps_vla` checkpoint with another yaml:
 `YAML=gps-vla-eval-no-symbolic.yaml`, `YAML=gps-vla-eval-no-perceptual.yaml` or `YAML=gps-vla-eval-no-memory.yaml`.
 
-**RoboMME-Plus.** Install the benchmark revision that contains `src/robomme_plus` in the simulator environment
-and run `BENCHMARK=plus CKPT=... NAME=... scripts/eval.sh`. Results go to `runs/evaluation_plus`.
+**RoboMME-Plus (zero-shot).** The RoboMME checkpoints run on RoboMME-Plus without any adaptation. RoboMME-Plus
+needs its own simulator environment with a benchmark revision that contains `src/robomme_plus`; we used `5753639`:
+
+```bash
+git clone https://github.com/RoboMME/robomme_benchmark third_party/robomme_plus_benchmark
+git -C third_party/robomme_plus_benchmark checkout 5753639d62c167ba74fa64fcce8b2f4895d08e7b
+
+micromamba create -n robomme_plus python=3.11 -y
+micromamba activate robomme_plus
+pip install -r examples/robomme/requirements.txt
+pip install "mani-skill @ git+https://github.com/YinpeiDai/ManiSkill.git@07be6fbc66350ddca200abfb0a11b692f078f7fd" sapien==3.0.2
+pip install --no-deps -e third_party/robomme_plus_benchmark
+pip install -e packages/openpi-client
+
+for seed in 7 17 27; do
+  SIM_PYTHON=$(which python) BENCHMARK=plus CKPT=runs/hf/checkpoints/gps_vla_1x/119999 CONFIG=gps_vla_1x \
+      NAME=gps_vla_1x-plus-s$seed SEED=$seed scripts/eval.sh
+done
+python scripts/summarize_results.py --results runs/evaluation_plus --ckpt 119999 --seeds 7,17,27 --name gps_vla_1x-plus
+```
+
+For the 2.2× model use `CKPT=runs/hf/checkpoints/gps_vla/109999 CONFIG=gps_vla` and `--ckpt 109999`. Results go to
+`runs/evaluation_plus`. For RoboMME-Plus, `scripts/eval.sh` raises the client's frame buffer to 8,192 frames,
+because demonstration and execution together can exceed the RoboMME default of 4,096.
+
+The longest demonstrations (about 2,000 frames in VideoPlaceButton and VideoPlaceOrder) need more than 32 GB of GPU
+memory on the policy server: on 32 GB V100 GPUs those episodes fail with an out-of-memory error, while a 40 GB A100
+is sufficient.
+
+Our zero-shot results, success rate in % over 16 tasks × 50 episodes:
+
+| Config | Seed 7 | Seed 17 | Seed 27 | Average |
+|---|---|---|---|---|
+| `gps_vla_1x` (119999) | 3.38 | 3.25 | 3.75 | **3.46** |
+| `gps_vla` (109999) | 4.62 | 3.75 | 4.50 | **4.29** |
 
 🌱 Generated Data
 ------------------
