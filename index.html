@@ -715,10 +715,11 @@ figcaption b { color: var(--ink); }
       <div class="head">
         <span class="kicker">Results</span>
         <h2 id="results-h">Four simulated benchmarks</h2>
-        <p>RoboMME is the main test: 16 tasks that cannot be solved from the current view, with episodes beyond 1,000 steps. LIBERO-Mem adds object-centric partial observability, RoboMME-Plus tests zero-shot shifts, and LIBERO checks that memory does not hurt tasks that need none.</p>
+        <p>RoboMME is the main test: 16 tasks that cannot be solved from the current view, with episodes beyond 1,000 steps. Its OOD split extrapolates the same tasks to larger counts, more swaps and longer sequences. LIBERO-Mem adds object-centric partial observability, RoboMME-Plus tests zero-shot shifts, and LIBERO checks that memory does not hurt tasks that need none.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Benchmark">
         <button role="tab" id="tab-robomme" aria-controls="p-robomme" aria-selected="true">RoboMME</button>
+        <button role="tab" id="tab-ood" aria-controls="p-ood" aria-selected="false" tabindex="-1">RoboMME OOD</button>
         <button role="tab" id="tab-lm" aria-controls="p-lm" aria-selected="false" tabindex="-1">LIBERO-Mem</button>
         <button role="tab" id="tab-plus" aria-controls="p-plus" aria-selected="false" tabindex="-1">RoboMME-Plus</button>
         <button role="tab" id="tab-libero" aria-controls="p-libero" aria-selected="false" tabindex="-1">LIBERO</button>
@@ -739,6 +740,21 @@ figcaption b { color: var(--ink); }
           <summary>Per-task numbers</summary>
           <div class="scroll"><table class="plain" id="rm-pertask"></table></div>
         </details>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-ood" aria-labelledby="tab-ood" hidden>
+        <div class="panel-top"><p>On RoboMME's OOD split, the same 16 tasks with larger counts, more swaps and longer sequences, GPS-VLA reaches 41.9% trained on the benchmark data only and 44.6% with generated data, ahead of SimpleMemVLA (35.0%) and PonderPounce (31.2%). The lead comes from Permanence, where cubes stay hidden while their containers move. Replaying longer motions remains hard.</p></div>
+        <div class="scroll"><table class="plain best-cols" style="max-width: 720px; margin-top: 18px">
+          <thead><tr><th>Method</th><th>Counting</th><th>Permanence</th><th>Reference</th><th>Imitation</th><th>Average</th></tr></thead>
+          <tbody>
+            <tr><td>FrameSamp+Modul</td><td>0.0</td><td>5.0</td><td>11.2</td><td>16.2</td><td>8.1</td></tr>
+            <tr><td>PonderPounce</td><td>28.8</td><td>53.8</td><td>27.5</td><td>15.0</td><td>31.2</td></tr>
+            <tr><td>SimpleMemVLA</td><td>7.5</td><td>57.5</td><td>23.8</td><td>51.2</td><td>35.0</td></tr>
+            <tr class="ours"><td>GPS-VLA, benchmark data</td><td>30.8</td><td>75.4</td><td>36.7</td><td>24.6</td><td>41.9</td></tr>
+            <tr class="ours"><td>GPS-VLA, 2.2× data</td><td>31.7</td><td>77.1</td><td>37.1</td><td>32.5</td><td>44.6</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Zero-shot success (%), 16 tasks × 20 episodes, 1,500 steps per episode, no training on the split. GPS-VLA averaged over three seeds; the other methods are the single runs reported in the benchmark's <a href="https://github.com/RoboMME/robomme_benchmark/blob/main/doc/ood_split.md" target="_blank" rel="noopener">OOD split page</a>.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="p-lm" aria-labelledby="tab-lm" hidden>
