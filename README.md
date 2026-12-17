@@ -396,14 +396,13 @@ success rate in % over 16 tasks × 20 episodes. The other methods are the single
 [`doc/ood_split.md`](https://github.com/RoboMME/robomme_benchmark/blob/main/doc/ood_split.md); ours are three runs
 with model seeds 7, 17 and 27:
 
-| Method | Type | Seed 7 | Seed 17 | Seed 27 | Average |
-|---|---|---|---|---|---|
-| FrameSamp+Modul | VLA | – | – | – | 8.13 |
-| PonderPounce | VLA | – | – | – | 31.25 |
-| SimpleMemVLA | VLA | – | – | – | 35.00 |
-| Embodied-Astra | agentic | – | – | – | 84.06 |
-| GPS-VLA 1× (`gps_vla_1x`, 119999) | VLA | 41.25 | 40.94 | 43.44 | **41.88** |
-| GPS-VLA 2.2× (`gps_vla`, 109999) | VLA | 43.75 | 45.00 | 45.00 | **44.58** |
+| Method | Seed 7 | Seed 17 | Seed 27 | Average |
+|---|---|---|---|---|
+| FrameSamp+Modul | – | – | – | 8.13 |
+| PonderPounce | – | – | – | 31.25 |
+| SimpleMemVLA | – | – | – | 35.00 |
+| GPS-VLA 1× (`gps_vla_1x`, 119999) | 41.25 | 40.94 | 43.44 | **41.88** |
+| GPS-VLA 2.2× (`gps_vla`, 109999) | 43.75 | 45.00 | 45.00 | **44.58** |
 
 🌱 Generated Data
 ------------------
