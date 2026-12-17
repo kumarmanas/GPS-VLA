@@ -53,6 +53,7 @@ Kumar Manas, Sanjay Haresh, Pankhuri Vanjani, Zhuoyue Li, Rudolf Lioutikov, Geor
 - [x] Pretrained models and generated data ([Hugging Face](https://huggingface.co/manasmishra/GPS-VLA))
 - [x] RoboMME training and evaluation code
 - [x] RoboMME-Plus zero-shot evaluation (`BENCHMARK=plus`, see [Evaluation](#-evaluation))
+- [x] RoboMME OOD split zero-shot evaluation (`SPLIT=ood_test`, see [Evaluation](#-evaluation))
 - [ ] LIBERO-Mem training and evaluation code, with checkpoints
 - [ ] LIBERO training and evaluation code, with checkpoints
 
@@ -366,6 +367,37 @@ Our zero-shot results, success rate in % over 16 tasks × 50 episodes:
 |---|---|---|---|---|
 | `gps_vla_1x` (119999) | 3.38 | 3.25 | 3.75 | **3.46** |
 | `gps_vla` (109999) | 4.62 | 3.75 | 4.50 | **4.29** |
+
+**RoboMME OOD split (zero-shot).** The benchmark's `ood_test` split extrapolates the 16 RoboMME tasks to larger
+counts, longer sequences and changed geometry (16 tasks × 20 episodes, 1,500 execution steps per episode). It needs
+a benchmark revision that contains the split, in its own simulator environment; we used `75d3573`:
+
+```bash
+git clone https://github.com/RoboMME/robomme_benchmark third_party/robomme_ood_benchmark
+git -C third_party/robomme_ood_benchmark checkout 75d357326fee8493667fb64dd6b3e2d622561842
+
+micromamba create -n robomme_ood python=3.11 -y
+micromamba activate robomme_ood
+pip install -r examples/robomme/requirements.txt
+pip install "mani-skill @ git+https://github.com/YinpeiDai/ManiSkill.git@07be6fbc66350ddca200abfb0a11b692f078f7fd" sapien==3.0.2
+pip install --no-deps -e third_party/robomme_ood_benchmark
+pip install -e packages/openpi-client
+
+for seed in 7 17 27; do
+  SIM_PYTHON=$(which python) SPLIT=ood_test CKPT=runs/hf/checkpoints/gps_vla_1x/119999 CONFIG=gps_vla_1x \
+      NAME=gps_vla_1x-ood-s$seed SEED=$seed scripts/eval.sh
+done
+python scripts/summarize_results.py --results runs/evaluation_ood/ood_test --ckpt 119999 --seeds 7,17,27 \
+    --name gps_vla_1x-ood --episodes 20
+```
+
+With `SPLIT=ood_test`, `scripts/eval.sh` sets the 1,500-step limit and the 8,192-frame buffer itself. Our zero-shot
+results, success rate in % over 16 tasks × 20 episodes:
+
+| Config | Seed 7 | Seed 17 | Seed 27 | Average |
+|---|---|---|---|---|
+| `gps_vla_1x` (119999) | 41.25 | 40.94 | 43.44 | **41.88** |
+| `gps_vla` (109999) | 43.75 | 45.00 | 45.00 | **44.58** |
 
 🌱 Generated Data
 ------------------

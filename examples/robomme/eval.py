@@ -57,7 +57,7 @@ class Args:
     obs_horizon: int = 16
     max_steps: int = 1300
     save_dir: str = "runs/evaluation"
-    dataset: Literal["train", "val", "test"] = "test"
+    dataset: Literal["train", "val", "test", "ood_test"] = "test"  # ood_test: benchmark revision with the OOD split
     overwrite: bool = False
     # Explicit diagnostic serving only; defaults preserve normal evaluation.
     diagnostic_reader: bool = False

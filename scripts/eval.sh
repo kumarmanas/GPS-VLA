@@ -10,7 +10,7 @@
 # Optional
 #   CONFIG    training config name                       (default gps_vla)
 #   YAML      serving yaml in src/mme_vla_suite/models/config/robomme   (default gps-vla-eval.yaml)
-#   SPLIT     train | val | test                         (default test)
+#   SPLIT     train | val | test | ood_test              (default test; ood_test needs a benchmark revision with it)
 #   SEED      evaluation seed                            (default 7; the paper uses 7, 17, 27)
 #   TASKS     comma-separated task subset                (default all 16)
 #   EPISODES  comma-separated episode ids                (default all 50)
@@ -43,6 +43,13 @@ if [[ "$BENCHMARK" == plus ]]; then
   OUT="${OUT:-runs/evaluation_plus}"
   audit=()
 fi
+limits=()
+if [[ "$SPLIT" == ood_test ]]; then
+  # RoboMME OOD split: 1,500 execution steps per episode (protocol of the split) and longer episodes in memory.
+  export ROBOMME_MEMORY_MAX_STEPS=8192
+  limits=(--args.max-steps=1500)
+  OUT="${OUT:-runs/evaluation_ood}"
+fi
 OUT="${OUT:-runs/evaluation}"
 export PYTHONPATH="${PWD}/src:${PWD}/packages/openpi-client/src:${PWD}${PYTHONPATH:+:${PYTHONPATH}}"
 export PYTHONHASHSEED=0
@@ -70,8 +77,10 @@ restrict=()
 [[ -n "${EPISODES:-}" ]] && restrict+=("--args.episode-ids=${EPISODES}")
 [[ -n "${TASKS:-}" ]] && restrict+=("--args.only-tasks=${TASKS}")
 
+results="${OUT}/${NAME}"  # the client saves splits other than test under <OUT>/<SPLIT>/<NAME>
+[[ "$SPLIT" != test ]] && results="${OUT}/${SPLIT}/${NAME}"
 count_outcomes() {
-  "${sim_python[@]}" - "$run" "ckpt${ckpt_id}/seed${SEED}" <<'PY'
+  "${sim_python[@]}" - "$results" "ckpt${ckpt_id}/seed${SEED}" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -90,7 +99,7 @@ for attempt in $(seq 1 "${MAX_EVAL_ATTEMPTS:-120}"); do
   CUDA_VISIBLE_DEVICES="${SIM_GPU:-1}" "${sim_python[@]}" examples/robomme/eval.py \
     "${audit[@]}" "--args.dataset=${SPLIT}" "--args.model-seed=${SEED}" "--args.model-ckpt-id=${ckpt_id}" \
     "--args.policy-name=${NAME}" "--args.port=${PORT}" --args.obs-horizon=16 \
-    "--args.save-dir=${OUT}" --args.structured-memory --args.symbolic-memory "${restrict[@]}" || status=$?
+    "--args.save-dir=${OUT}" --args.structured-memory --args.symbolic-memory "${limits[@]}" "${restrict[@]}" || status=$?
   after=$(count_outcomes)
   echo "Evaluator attempt ${attempt}: exit ${status}, outcomes ${before} -> ${after}"
   [[ "$status" == 0 ]] && exit 0
